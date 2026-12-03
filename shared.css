@@ -288,6 +288,11 @@ section.about h2{font-size:26px;margin:0 0 14px;}
 section.about p{max-width:600px;margin:0 auto;color:var(--text-muted);opacity:0.9;line-height:1.7;font-size:15px;}
 /* Extra breathing room above the About-section CTA button. */
 .about-cta{margin-top:20px;}
+.about-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:920px;margin:32px auto 0;text-align:left;}
+.about-card{background:var(--surface-a);border:1px solid var(--border);border-radius:16px;padding:22px 22px 20px;}
+.about-card h3{font-size:17px;margin:0 0 8px;color:var(--fox-bright);}
+section.about .about-card p{max-width:none;margin:0;font-size:14.5px;line-height:1.6;}
+@media (max-width:720px){.about-cards{grid-template-columns:1fr;}}
 
 /* ---- contact ---- */
 section.contact{padding:64px 0;text-align:center;}
