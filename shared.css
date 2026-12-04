@@ -179,6 +179,37 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
   .brand-mark-next{font-size:32px;}
 }
 
+/* ---- section 2 capsules: what PearlFox builds (absolute, so section height and the logo flight are untouched) ---- */
+.bm-caps{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+.bm-caps-col{list-style:none;margin:0;padding:0;position:absolute;top:50%;transform:translateY(calc(-50% - 50px));display:flex;flex-direction:column;gap:1.5em;font-size:clamp(12px,calc(2.5vw - 16.5px),21px);}
+.bm-caps-left{left:6%;align-items:flex-start;}
+.bm-caps-right{right:6%;align-items:flex-end;}
+.bm-cap{display:inline-flex;align-items:center;gap:10px;padding:0.9em 1.7em;border-radius:999px;background:linear-gradient(180deg,#FFB066 0%,#FF9A3D 50%,#F57C00 100%);color:#1a0e04;font-size:1em;font-weight:700;letter-spacing:0.2px;box-shadow:inset 0 2px 3px rgba(255,255,255,0.9),inset 0 -2px 4px rgba(150,100,60,0.3),0 5px 12px rgba(0,0,0,0.6),0 1px 3px rgba(0,0,0,0.5);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s ease;transition-delay:calc(var(--i) * 120ms);}
+.bm-cap::before{content:"";width:0.5em;height:0.5em;border-radius:50%;background:#1a0e04;opacity:0.55;flex:none;}
+.bm-caps-ready .bm-caps-left .bm-cap{transform:translateX(-45vw);opacity:0;}
+.bm-caps-ready .bm-caps-right .bm-cap{transform:translateX(45vw);opacity:0;}
+.bm-caps-ready.bm-in .bm-cap{transform:none;opacity:1;}
+@media (prefers-reduced-motion:reduce){.bm-cap{transition:none;}}
+/* "Annual Care & Support" (right column, now 2nd): 10px shorter on its LEFT side (owner, 2026-12-04). Right edge, dot and text do not move. Side layout only; phones have no spare padding. */
+@media (min-width:1101px){.bm-caps-right .bm-cap:nth-child(2){padding-left:calc(1.7em - 10px);}}
+@media (max-width:1100px) and (min-width:901px){
+  .bm-caps-col{font-size:12.5px;}
+  .bm-cap{padding:0.8em 1.3em;}
+  .bm-caps-right .bm-cap:nth-child(2){padding-left:calc(1.3em - 10px);}
+}
+@media (max-width:900px){
+  /* Bottom layout: two compact columns under the text, one line per capsule.
+     bottom:84px clears the nav (the section starts under it, so its last
+     ~65px are below the screen). "Coming soon" shortens to "soon". */
+  .bm-caps-col{top:auto;bottom:84px;transform:none;gap:6px;max-width:calc(50% - 22px);font-size:11.5px;}
+  .bm-caps-left{left:16px;}
+  .bm-caps-right{right:16px;}
+  .bm-cap{padding:6px 10px;font-size:1em;white-space:nowrap;gap:6px;border-radius:16px;}
+  .bm-cap::before{display:none;}
+}
+/* Too short to fit without covering the text: hide rather than overlap. */
+@media (max-height:500px),(min-width:901px) and (max-height:700px),(max-width:900px) and (max-height:724px){.bm-caps{display:none;}}
+
 /* ---- hero ---- */
 header.hero{padding:88px 0 64px;text-align:center;position:relative;}
 header.hero img{width:200px;max-width:60vw;height:auto;filter:drop-shadow(0 8px 30px rgba(252,130,21,0.25));margin-bottom:28px;}
