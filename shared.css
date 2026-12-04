@@ -100,6 +100,9 @@ nav.nav-past-hero .nav-logo-target{opacity:0;}
 .navlinks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:20px;}
 .navlinks a{color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;opacity:0.9;text-shadow:0 1px 2px rgba(0,0,0,0.85),0 4px 14px rgba(0,0,0,0.7);}
 .navlinks a:hover{opacity:1;}
+/* Hover zoom on the header text links (owner, 2026-12-04). Uses `scale` (no layout shift, never touches the flying-logo maths). Desktop with a mouse only: on phones the links are rows in the drawer. Only .navlinks a is touched; the logo and nav container are NOT. */
+@media (min-width:721px) and (hover:hover){.navlinks a{transition:scale .2s ease,opacity .2s ease;}.navlinks a:hover{scale:1.1;}}
+@media (prefers-reduced-motion:reduce){.navlinks a:hover{scale:1;}}
 
 /* ---- brand mark (logo, moved below the hero photo for more presence) ---- */
 .brand-mark{
@@ -189,7 +192,10 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
 .bm-caps-ready .bm-caps-left .bm-cap{transform:translateX(-45vw);opacity:0;}
 .bm-caps-ready .bm-caps-right .bm-cap{transform:translateX(45vw);opacity:0;}
 .bm-caps-ready.bm-in .bm-cap{transform:none;opacity:1;}
-@media (prefers-reduced-motion:reduce){.bm-cap{transition:none;}}
+/* Hover zoom (owner, 2026-12-04). Uses the separate `scale` property with its own quick transition so it never fights the slide-in (transform/opacity keep their slow staggered timing). Mouse devices only; touch screens have no hover. */
+.bm-cap{transition:transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 120ms),opacity .8s ease calc(var(--i) * 120ms),scale .2s ease 0s;}
+@media (hover:hover){.bm-cap{pointer-events:auto;}.bm-cap:hover{scale:1.1;}}
+@media (prefers-reduced-motion:reduce){.bm-cap{transition:none;}.bm-cap:hover{scale:1;}}
 /* "Annual Care & Support" (right column, now 2nd): 10px shorter on its LEFT side (owner, 2026-12-04). Right edge, dot and text do not move. Side layout only; phones have no spare padding. */
 @media (min-width:1101px){.bm-caps-right .bm-cap:nth-child(2){padding-left:calc(1.7em - 10px);}}
 @media (max-width:1100px) and (min-width:901px){
