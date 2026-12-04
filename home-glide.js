@@ -22,10 +22,14 @@
   // People who ask for less motion get normal scrolling.
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var MAX_GLIDE_MS = 1600;   // safety: never keep input locked longer than this
-  var COOLDOWN_MS = 300;     // swallow trackpad momentum right after arriving
+  var MAX_GLIDE_MS = 1600;   // safety: the glide itself never runs longer than this
+  var MAX_LOCK_MS = 4500;    // safety: input is never locked longer than this in total
+  var COOLDOWN_MS = 300;     // always swallow input for at least this long after arriving
+  var QUIET_MS = 180;        // one swipe = one gesture: input unlocks only after this long with NO wheel/key events
   var TOUCH_MIN_PX = 12;     // a swipe shorter than this is just a tap
-  var lockedUntil = 0;
+  var gliding = false;       // a glide is in progress
+  var hardUntil = 0;         // absolute end of the lock (safety)
+  var calmUntil = 0;         // the lock holds until this time, pushed back by every swallowed event
   var touchStartY = null;
   var gestureTaken = false;   // this swipe already started a glide: swallow the rest of it
 
@@ -59,12 +63,15 @@
 
   var glideTo = function (target) {
     var started = performance.now();
-    lockedUntil = started + MAX_GLIDE_MS;
+    gliding = true;
+    hardUntil = started + MAX_LOCK_MS;
+    calmUntil = started + QUIET_MS;
     window.scrollTo({ top: target, behavior: 'smooth' });
     var watch = function () {
       var now = performance.now();
       if (Math.abs(window.scrollY - target) <= 2 || now >= started + MAX_GLIDE_MS) {
-        lockedUntil = now + COOLDOWN_MS;
+        gliding = false;
+        calmUntil = Math.max(calmUntil, now + COOLDOWN_MS);
         return;
       }
       requestAnimationFrame(watch);
@@ -72,11 +79,22 @@
     requestAnimationFrame(watch);
   };
 
-  var locked = function () { return performance.now() < lockedUntil; };
+  // Locked while gliding, and afterwards until the input has gone quiet. A
+  // trackpad swipe keeps firing wheel events for a second or more after the
+  // finger lifts (momentum); every one swallowed here pushes the unlock back,
+  // so the tail of the swipe can never start a second glide or scroll the page.
+  var locked = function () {
+    var now = performance.now();
+    return now < hardUntil && (gliding || now < calmUntil);
+  };
 
   // One decision point for wheel, touch and keys. Returns true if it took over.
   var handle = function (event, direction) {
-    if (locked()) { event.preventDefault(); return true; }
+    if (locked()) {
+      event.preventDefault();
+      calmUntil = Math.max(calmUntil, performance.now() + QUIET_MS);
+      return true;
+    }
     var target = glideTarget(direction);
     if (target === null) return false;
     event.preventDefault();

@@ -97,16 +97,19 @@ nav.nav-past-hero .nav-logo-target{opacity:0;}
 .brand .fox{background:linear-gradient(135deg,var(--fox-bright),var(--fox-deep));-webkit-background-clip:text;background-clip:text;color:transparent;}
 /* Centered independent of the brand's width, via absolute positioning within
    the relatively-positioned nav wrap, rather than flex space-between. */
-.navlinks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:20px;}
-.navlinks a{color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;opacity:0.9;text-shadow:0 1px 1px rgba(0,0,0,0.95),0 2px 5px rgba(0,0,0,0.8),0 5px 16px rgba(0,0,0,0.7),0 8px 28px rgba(0,0,0,0.5);}/* stronger shadow (owner, 2026-12-04): the white links sit on the bright orange sky, where the old light shadow looked washed out. Layers: tight edge, mid, soft, wide halo. */
+.navlinks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;--navgap:20px;gap:var(--navgap);}
+.navlinks a{color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;opacity:0.9;--nds:0 1px 1px rgba(0,0,0,0.95),0 2px 5px rgba(0,0,0,0.8),0 5px 16px rgba(0,0,0,0.7),0 8px 28px rgba(0,0,0,0.5);text-shadow:var(--nds),0 0 0 rgba(252,130,21,0),0 0 0 rgba(252,130,21,0);}/* stronger shadow (owner, 2026-12-04): the white links sit on the bright orange sky, where the old light shadow looked washed out. Layers: tight edge, mid, soft, wide halo. */
 .navlinks a:hover{opacity:1;}
 /* Hover zoom on the header text links (owner, 2026-12-04). Uses `scale` (no layout shift, never touches the flying-logo maths). Desktop with a mouse only: on phones the links are rows in the drawer. Only .navlinks a is touched; the logo and nav container are NOT. */
 /* Bubble / elastic (dock-style magnify) effect (owner, 2026-12-04): the hovered link zooms 1.1, its neighbours a little (1.05 each side, then 1.02), all with a springy overshoot (big overshoot spring, cubic-bezier(.3,2.5,.5,1): hovered pops to about 1.145 then settles at 1.1, neighbours to about 1.07 then 1.05). The previous-sibling cases use :has(); where :has() is unsupported the hovered link and the links AFTER it still react and nothing breaks. */
 @media (min-width:721px) and (hover:hover){
-  .navlinks a{transition:scale .5s cubic-bezier(.3,2.5,.5,1),opacity .2s ease;}
-  .navlinks a:hover{scale:1.1;}
-  .navlinks a:hover + a,.navlinks a:has(+ a:hover){scale:1.05;}
-  .navlinks a:hover + a + a,.navlinks a:has(+ a + a:hover){scale:1.02;}
+  .navlinks a{position:relative;transition:scale .5s cubic-bezier(.3,2.5,.5,1),color .35s ease,text-shadow .35s ease,opacity .2s ease;}
+  /* One hit area for hover AND click (owner, 2026-12-04: "exact hover only reaction, but a little close also can select"). The link is the clickable element, so an invisible ::after box on it extends BOTH. Sideways it grows by half the gap on each side (minus 0.5px so neighbours never overlap): boxes meet edge to edge, no dead zone, only one word reacts at a time. Up and down 12px (17px text becomes about 41px, inside the 65px bar). The gap comes from the single --navgap variable (20 / 10 / 8px by width) so layout and hit area cannot drift apart. Changes no layout (position:absolute). Desktop mouse only; phones keep the drawer rows. */
+  .navlinks a::after{content:'';position:absolute;top:-12px;bottom:-12px;left:calc(var(--navgap) / -2 + .5px);right:calc(var(--navgap) / -2 + .5px);}
+  /* Orange glow (owner, 2026-12-04, replaced the earlier wave lift): the hovered link turns brand amber (--fox-bright) with a strong orange glow (--fox-orange), its neighbours get a fainter glow, then fainter again. The dark --nds shadow stays in every state so the word is still readable on the bright orange hero sky. The base rule carries two transparent glow layers so text-shadow can interpolate (same layer count in every state). Colour and glow ease smoothly; only the zoom has the spring. */
+  .navlinks a:hover{scale:1.1;color:var(--fox-bright);text-shadow:var(--nds),0 0 10px rgba(252,130,21,0.95),0 0 24px rgba(252,130,21,0.65);}
+  .navlinks a:hover + a,.navlinks a:has(+ a:hover){scale:1.05;text-shadow:var(--nds),0 0 8px rgba(252,130,21,0.45),0 0 18px rgba(252,130,21,0.25);}
+  .navlinks a:hover + a + a,.navlinks a:has(+ a + a:hover){scale:1.02;text-shadow:var(--nds),0 0 6px rgba(252,130,21,0.2),0 0 12px rgba(252,130,21,0.1);}
 }
 @media (prefers-reduced-motion:reduce){.navlinks a,.navlinks a:hover,.navlinks a:hover + a,.navlinks a:has(+ a:hover),.navlinks a:hover + a + a,.navlinks a:has(+ a + a:hover){scale:1;transition:none;}}
 
@@ -542,7 +545,7 @@ section.app-preview::before{
   /* Links stay exactly centred (their normal position); text + gap shrink
      so the row clears the smaller logo from 780px up (slightly smaller still
      at 721-779px, see next block). */
-  .navlinks{gap:10px;}
+  .navlinks{--navgap:10px;}
   .navlinks a{font-size:13px;}
 
   /* Home page, same range, same collision (logo ran into "Home"). These are
@@ -557,7 +560,7 @@ section.app-preview::before{
 /* 721-779px: still exactly centred, with a bit smaller link text and gap so
    the row clears the visible logo (ends ~165px from the left) by ~19px. */
 @media (min-width:721px) and (max-width:779px){
-  .navlinks{gap:8px;}
+  .navlinks{--navgap:8px;}
   .navlinks a{font-size:12.5px;}
 }
 /* Hero tagline vs. nav links, 721-1100px. The hero stops shrinking at 420px
