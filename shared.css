@@ -98,11 +98,17 @@ nav.nav-past-hero .nav-logo-target{opacity:0;}
 /* Centered independent of the brand's width, via absolute positioning within
    the relatively-positioned nav wrap, rather than flex space-between. */
 .navlinks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:20px;}
-.navlinks a{color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;opacity:0.9;text-shadow:0 1px 2px rgba(0,0,0,0.85),0 4px 14px rgba(0,0,0,0.7);}
+.navlinks a{color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;opacity:0.9;text-shadow:0 1px 1px rgba(0,0,0,0.95),0 2px 5px rgba(0,0,0,0.8),0 5px 16px rgba(0,0,0,0.7),0 8px 28px rgba(0,0,0,0.5);}/* stronger shadow (owner, 2026-12-04): the white links sit on the bright orange sky, where the old light shadow looked washed out. Layers: tight edge, mid, soft, wide halo. */
 .navlinks a:hover{opacity:1;}
 /* Hover zoom on the header text links (owner, 2026-12-04). Uses `scale` (no layout shift, never touches the flying-logo maths). Desktop with a mouse only: on phones the links are rows in the drawer. Only .navlinks a is touched; the logo and nav container are NOT. */
-@media (min-width:721px) and (hover:hover){.navlinks a{transition:scale .2s ease,opacity .2s ease;}.navlinks a:hover{scale:1.1;}}
-@media (prefers-reduced-motion:reduce){.navlinks a:hover{scale:1;}}
+/* Bubble / elastic (dock-style magnify) effect (owner, 2026-12-04): the hovered link zooms 1.1, its neighbours a little (1.05 each side, then 1.02), all with a springy overshoot (big overshoot spring, cubic-bezier(.3,2.5,.5,1): hovered pops to about 1.145 then settles at 1.1, neighbours to about 1.07 then 1.05). The previous-sibling cases use :has(); where :has() is unsupported the hovered link and the links AFTER it still react and nothing breaks. */
+@media (min-width:721px) and (hover:hover){
+  .navlinks a{transition:scale .5s cubic-bezier(.3,2.5,.5,1),opacity .2s ease;}
+  .navlinks a:hover{scale:1.1;}
+  .navlinks a:hover + a,.navlinks a:has(+ a:hover){scale:1.05;}
+  .navlinks a:hover + a + a,.navlinks a:has(+ a + a:hover){scale:1.02;}
+}
+@media (prefers-reduced-motion:reduce){.navlinks a,.navlinks a:hover,.navlinks a:hover + a,.navlinks a:has(+ a:hover),.navlinks a:hover + a + a,.navlinks a:has(+ a + a:hover){scale:1;transition:none;}}
 
 /* ---- brand mark (logo, moved below the hero photo for more presence) ---- */
 .brand-mark{
@@ -196,6 +202,10 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
 .bm-cap{transition:transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 120ms),opacity .8s ease calc(var(--i) * 120ms),scale .2s ease 0s;}
 @media (hover:hover){.bm-cap{pointer-events:auto;}.bm-cap:hover{scale:1.1;}}
 @media (prefers-reduced-motion:reduce){.bm-cap{transition:none;}.bm-cap:hover{scale:1;}}
+/* Flying-logo hover zoom (owner, 2026-12-04). Driven by home-logo-hover.js, which sets data-pf-zoom on .brand-mark-icon/.brand-mark-word (they are pointer-events:none, so :hover cannot be used; do NOT change that, it would break the nav home-link click). Uses the separate `scale` property, never `transform` (shared.js owns that). on = zoomed 1.1 with the springy ease; off = eases back; snap = back to 1 instantly (used mid-flight, where the transform has a translate that a zoom would drag). The existing .brand-mark-icon/.brand-mark-word rules above are untouched. */
+.brand-mark-icon[data-pf-zoom="on"],.brand-mark-word[data-pf-zoom="on"]{scale:1.1;transition:scale .5s cubic-bezier(.3,2.5,.5,1);}
+.brand-mark-icon[data-pf-zoom="off"],.brand-mark-word[data-pf-zoom="off"]{scale:1;transition:scale .5s cubic-bezier(.3,2.5,.5,1);}
+.brand-mark-icon[data-pf-zoom="snap"],.brand-mark-word[data-pf-zoom="snap"]{scale:1;transition:none;}
 /* "Annual Care & Support" (right column, now 2nd): 10px shorter on its LEFT side (owner, 2026-12-04). Right edge, dot and text do not move. Side layout only; phones have no spare padding. */
 @media (min-width:1101px){.bm-caps-right .bm-cap:nth-child(2){padding-left:calc(1.7em - 10px);}}
 @media (max-width:1100px) and (min-width:901px){
@@ -252,6 +262,22 @@ header.hero.hero-scenic{padding:0;overflow:hidden;margin-top:-64px;}
 .hero-tagline{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;transform:translateY(-150px);}
 .hero-tagline h2{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:56px;letter-spacing:0.5px;color:#FFFFFF;text-shadow:0 2px 14px rgba(0,0,0,0.5);}
 .hero-tagline .tagline-dot{color:#FFFFFF;font-weight:800;line-height:1;transform:translateY(-0.28em);}
+/* Arrival on landing (owner, 2026-12-04): Work, Focus, Relax rise in one after another (dots between). CSS only. Animates the SPANS with opacity/translate/filter, never .hero-tagline's own transform (that positions it) and never the dots' transform (that centres them), so layout, heights and the flight maths are untouched. Plays once per page load. */
+@keyframes taglineArrive{from{opacity:0;translate:0 28px;filter:blur(8px);}to{opacity:1;translate:0 0;filter:blur(0);}}
+.hero-tagline h2>span{animation:taglineArrive .9s cubic-bezier(.2,.8,.2,1) both;}
+.hero-tagline h2>span:nth-child(1){animation-delay:.2s;}
+.hero-tagline h2>span:nth-child(2){animation-delay:.5s;}
+.hero-tagline h2>span:nth-child(3){animation-delay:.7s;}
+.hero-tagline h2>span:nth-child(4){animation-delay:1s;}
+.hero-tagline h2>span:nth-child(5){animation-delay:1.2s;}
+@media (prefers-reduced-motion:reduce){.hero-tagline h2>span{animation:none;}}
+/* Header text links arrive AFTER the hero words (owner, 2026-12-04). The tagline finishes at about 2.1s (last delay 1.2s + 0.9s), so the links start at 2.1s and follow one by one. HOME PAGE ONLY (the selector needs the flying-logo target, which inner pages do not have), desktop only (phones use the drawer). Only `a` opacity/translate; .navlinks' own transform centres it, never animate that. No `to` keyframe and fill-mode `backwards`, so afterwards the links go back to their normal 0.9 opacity and the hover rules apply. If the tagline timing changes, change the 2.1s base here too. */
+/* All eight links slide down from the top of the screen TOGETHER (owner, 2026-12-04: no stagger), starting at 2.1s. */
+@keyframes navLinkArrive{from{opacity:0;translate:0 -48px;}}
+@media (min-width:721px){
+  .nav-logo-target ~ .navlinks a{animation:navLinkArrive .7s cubic-bezier(.2,.8,.2,1) 2.1s backwards;}
+}
+@media (prefers-reduced-motion:reduce){.nav-logo-target ~ .navlinks a{animation:none;}}
 @media (max-width:720px){
   /* Mobile hero: switch from the desktop "image dictates height" layout
      (relative hero-bg, image at natural landscape ratio — which shrinks
