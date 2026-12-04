@@ -4,9 +4,8 @@
     // gains a solid background once scrolled past the top so it stays readable.
     // Separately (and at a much smaller threshold): nav-scrolled marks the
     // instant scrolling starts at all — kept around for anything that wants
-    // "has scrolled at all" state. Hiding the landing-page nav logo is now
-    // driven by nav-past-hero instead (see updateLogoHandoff below), which
-    // fires when section 3 first appears at the bottom of the viewport.
+    // "has scrolled at all" state. The header logo's visibility is driven by
+    // --landing-logo-opacity (see updateLogoHandoff below), not by a class.
     var nav = document.querySelector('nav');
     if (nav) {
       var updateNav = function () {
@@ -129,28 +128,48 @@
       }
     };
 
-    var makeFlyer = function (el, targetEl) {
-      if (!el || !targetEl) return null;
+    // ---- Section 2 -> section 3 MORPH (owner requirement, 2026-12-04) ----
+    // The big PearlFox logo no longer docks in the header. Scrolling from
+    // section 2 to section 3 it flies to the Eagle View icon in the section 3
+    // card, does a coin flip on the way (PearlFox icon -> Eagle View icon), and
+    // lands exactly on the card's icon. The "PearlFox" wordmark flies to the
+    // "Eagle View" name and cross-fades into it. Scrolling back up reverses it.
+    //   - The icon flyer swaps its picture while the coin is EDGE-ON (90
+    //     degrees, zero width, so the swap is invisible): no third image.
+    //   - The landing target is the REAL card element, read live every frame,
+    //     so the path ends exactly on it. At progress 1 the flyer is hidden and
+    //     the real element (kept invisible until then via --ev-icon/--ev-text,
+    //     see shared.css) takes over with no jump.
+    // Reduced motion: no turn, the logo fades through the swap instead.
+    var FLIP_START = 0.12, FLIP_END = 0.82; // share of the flight the coin flip spans
+    var FLIP_PERSPECTIVE = 900;             // px, depth of the coin flip
+    var WORD_FADE_START = 0.30, WORD_FADE_END = 0.70; // wordmark fades out here
+    var TEXT_FADE_START = 0.45, TEXT_FADE_END = 0.95; // Eagle View name, tagline, button fade in here
+    var HEADER_FADE_START = 0.88;                      // header PearlFox logo fades back in from here to 1
+    var reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // 0..1 smoothstep of p between a and b.
+    var ramp = function (p, a, b) {
+      var t = Math.max(0, Math.min(1, (p - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+
+    // el = the flying image, navSlotEl = the header slot it starts from on the
+    // arrival, landEl = the real section 3 element it lands on, role = 'icon'
+    // (does the coin flip) or 'word' (fades into the name).
+    var makeFlyer = function (el, navSlotEl, landEl, role) {
+      if (!el || !navSlotEl || !landEl) return null;
       var rest = null; // { docTop, docLeft, width, height }
-      var target = null; // { top, left, width, height } — nav is sticky, viewport-relative is fine
-      var flightStart = null; // { x, y } — screen position frozen the instant progress first left 0
-      var docked = false; // true once we've pinned the element via position:fixed at progress=1
+      var target = null; // { top, left, width, height } header slot, used by the ARRIVAL phase only
+      var restSrc = el.getAttribute('src');
+      var landSrc = landEl.getAttribute('src'); // only the icon landing target is an <img>
+      var landFilter = ''; // the landing element's own drop-shadow, copied so the hand-over has no pop
+      var showingLand = false; // icon flyer: which face is showing
 
       var measure = function () {
         // Fully reset to natural in-flow state before measuring — otherwise
-        // a stale position:fixed / transform from a previous dock leaks into
-        // the fresh measurement.
-        el.style.position = '';
-        el.style.top = '';
-        el.style.left = '';
+        // a stale transform from a previous flight leaks into the fresh
+        // measurement.
         el.style.transform = 'none';
-        docked = false;
-        // Reset the frozen flight-start screen position too — after an
-        // orientation change / viewport resize, the previously-captured
-        // start point is in old-layout coordinates and would make the
-        // flight path visibly crooked. The next time progress crosses 0,
-        // it'll be re-captured against the new layout.
-        flightStart = null;
         var r = el.getBoundingClientRect();
         rest = {
           docTop: r.top + window.scrollY,
@@ -158,51 +177,40 @@
           width: r.width,
           height: r.height
         };
-        var t = targetEl.getBoundingClientRect();
+        var t = navSlotEl.getBoundingClientRect();
         target = { top: t.top, left: t.left, width: t.width, height: t.height };
+        var f = window.getComputedStyle(landEl).filter;
+        landFilter = f && f !== 'none' ? f : '';
       };
 
-      // Lock the element to the nav slot via position:fixed once the flight
-      // completes (progress hits 1). This breaks the dependency between the
-      // element's viewport position and scroll offset — without it, every
-      // scroll frame recomputes a transform that has to counter the natural
-      // in-flow scroll movement, and the one-frame lag between scroll paint
-      // and transform paint shows up as a tiny visible jitter on the docked
-      // logo. Once fixed, scrolling can't move it, so no jitter.
-      var dock = function () {
-        if (docked) return;
-        var targetCenterX = target.left + target.width / 2;
-        var targetCenterY = target.top + target.height / 2;
-        var targetScale = target.height / rest.height;
-        // Position the element so its top-left sits at target-center minus
-        // half its own natural size — its center is then exactly at the
-        // target center. Scale (default transform-origin: center) shrinks
-        // it to target size around that same center — visually identical
-        // to the last frame of the flight, so the handoff is seamless.
-        el.style.position = 'fixed';
-        el.style.top = (targetCenterY - rest.height / 2) + 'px';
-        el.style.left = (targetCenterX - rest.width / 2) + 'px';
-        el.style.transform = 'scale(' + targetScale + ')';
-        docked = true;
+      var setFace = function (land) {
+        if (role !== 'icon' || !landSrc || land === showingLand) return;
+        showingLand = land;
+        el.setAttribute('src', land ? landSrc : restSrc);
       };
 
-      var undock = function () {
-        if (!docked) return;
-        el.style.position = '';
-        el.style.top = '';
-        el.style.left = '';
-        docked = false;
+      // The landing element's drop-shadow, every length divided by the current
+      // scale: the flyer is scaled, so its shadow would otherwise shrink with it
+      // and the real element would then appear with a bigger one.
+      var landShadow = function (scale) {
+        if (!landFilter) return '';
+        var k = 1 / Math.max(scale, 0.05);
+        return landFilter.replace(/(-?[\d.]+)px/g, function (m, n) { return (parseFloat(n) * k) + 'px'; });
       };
 
-      var update = function (progress) {
-        // Once we've fully landed, stay put — no per-scroll transform math.
+      var update = function (progress, arrive, fade) {
+        // Landed: the real section 3 element takes over exactly where the
+        // flyer ended, so hide the flyer. (Reverse trip: it reappears as soon
+        // as progress drops below 1, at the same spot.)
         if (progress >= 1) {
-          dock();
+          el.style.opacity = '0';
           return;
         }
-        // Scrolling back up past the dock threshold — release and resume
-        // the transform-based flight for the reverse trip.
-        if (docked) undock();
+        // Arrival fade (owner, 2026-12-04): while the logo is still in the
+        // nav slot at the top of the page it is invisible (the static landing
+        // logo shows there); it fades in over the first part of the trip down.
+        var opacity = fade >= 1 ? 1 : fade;
+        if (role === 'word') opacity *= 1 - ramp(progress, WORD_FADE_START, WORD_FADE_END);
 
         // Current natural position the element would sit at right now if it
         // weren't flying at all (it's a normal in-flow element, so this keeps
@@ -214,22 +222,47 @@
         var liveCenterY = liveTop + rest.height / 2;
 
         if (progress <= 0) {
-          flightStart = null;
-          el.style.transform = 'none';
+          setFace(false);
+          el.style.filter = '';
+          el.style.opacity = opacity >= 1 ? '' : String(opacity);
+          if (arrive.a >= 1) {
+            el.style.transform = 'none';
+            return;
+          }
+          // ARRIVAL (owner, 2026-12-04): from the top of the page to the
+          // top of section 2 the logo travels from the nav slot DOWN to its
+          // resting place in section 2. Same FLIP idea as the flight below,
+          // reversed: a straight line in screen space from the nav slot to
+          // where the logo sits when section 2 is parked just under the nav
+          // (the end point is frozen, so scroll speed cannot bend the path).
+          // (+ the early px: the page really parks that much further down,
+          // and the logo must end exactly where it then naturally sits.)
+          var restCenterY = (rest.docTop - (arrive.stop + ARRIVE_EARLY_PX)) + rest.height / 2;
+          var navX = target.left + target.width / 2;
+          var navY = target.top + target.height / 2;
+          var navScale = target.height / rest.height;
+          var wantX = navX + (liveCenterX - navX) * arrive.a;
+          var wantY = navY + (restCenterY - navY) * arrive.a;
+          var arriveScale = navScale + (1 - navScale) * arrive.a;
+          el.style.transform = 'translate(' + (wantX - liveCenterX) + 'px,' + (wantY - liveCenterY) + 'px) scale(' + arriveScale + ')';
           return;
         }
-        // Freeze the screen position the flight started from, once, so the
-        // path is a clean line from THAT fixed point to the target — not a
-        // blend that chases the element's live (fast-scrolling) position,
-        // which is what let it swing off-screen when section 2 got taller
-        // than the flight's own scroll zone.
-        if (!flightStart) {
-          flightStart = { x: liveCenterX, y: liveCenterY };
-        }
+        // Where the flight starts, as a fixed screen point: the logo's natural
+        // spot at the scroll position where the flight begins (arrive.flightY0).
+        // It does not depend on scroll speed or on how late the first frame
+        // came, so the path is a clean line from that point to the target (the
+        // old "capture it on the first frame" trick let it swing off-screen when
+        // section 2 was taller than the flight's scroll zone). Above that scroll
+        // position the start is the live spot, so the logo chasing back to
+        // rest (the flight is smoothed, see LOGO_LAG_MS) arrives with no jump.
+        var flightStart = { x: liveCenterX, y: rest.docTop + rest.height / 2 - Math.min(window.scrollY, arrive.flightY0) };
 
-        var targetCenterX = target.left + target.width / 2;
-        var targetCenterY = target.top + target.height / 2;
-        var targetScale = target.height / rest.height;
+        // The landing element's live screen box (it scrolls with the page, so
+        // the path bends gently toward it and ends exactly on it).
+        var land = landEl.getBoundingClientRect();
+        var targetCenterX = land.left + land.width / 2;
+        var targetCenterY = land.top + land.height / 2;
+        var targetScale = land.height / rest.height;
 
         var desiredX = flightStart.x + (targetCenterX - flightStart.x) * progress;
         var desiredY = flightStart.y + (targetCenterY - flightStart.y) * progress;
@@ -238,14 +271,33 @@
         var dx = desiredX - liveCenterX;
         var dy = desiredY - liveCenterY;
 
-        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+        var transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+        if (role === 'icon') {
+          if (reducedMotion) {
+            // No turn: swap faces at the half-way point, fading through it.
+            setFace(progress >= 0.5);
+            opacity *= Math.min(1, Math.abs(progress - 0.5) * 8);
+          } else {
+            // Coin flip: 0 -> 180 degrees. Up to 90 the PearlFox face turns away
+            // edge-on; past 90 the Eagle View face turns in from -90 to 0, so
+            // neither face is ever mirrored.
+            var deg = 180 * ramp(progress, FLIP_START, FLIP_END);
+            var landFace = deg >= 90;
+            setFace(landFace);
+            var turn = landFace ? deg - 180 : deg;
+            if (turn !== 0) transform += ' perspective(' + FLIP_PERSPECTIVE + 'px) rotateY(' + turn + 'deg)';
+          }
+          el.style.filter = showingLand ? landShadow(scale) : '';
+        }
+        el.style.opacity = opacity >= 1 ? '' : String(opacity);
+        el.style.transform = transform;
       };
 
       return { measure: measure, update: update };
     };
 
-    var iconFlyer = makeFlyer(document.querySelector('.brand-mark-icon'), document.querySelector('.nav-logo-target-icon'));
-    var wordFlyer = makeFlyer(document.querySelector('.brand-mark-word'), document.querySelector('.nav-logo-target-word'));
+    var iconFlyer = makeFlyer(document.querySelector('.brand-mark-icon'), document.querySelector('.nav-logo-target-icon'), document.querySelector('.ap-app-icon'), 'icon');
+    var wordFlyer = makeFlyer(document.querySelector('.brand-mark-word'), document.querySelector('.nav-logo-target-word'), document.querySelector('.ap-text h3'), 'word');
 
     if (brandMark && (iconFlyer || wordFlyer)) {
       var ticking = false;
@@ -258,7 +310,24 @@
       // 1 = lands exactly when section 2's bottom edge reaches the nav (the
       // original timing); lower = same start point, same destination, but it
       // arrives sooner. Only the speed changes — never the endpoints.
-      var FLIGHT_END = 0.8;
+      // Owner, 2026-12-04: slower flight, 0.8 -> 0.92 -> 0.96, plus LOGO_LAG_MS below.
+      var FLIGHT_END = 0.96;
+      // Share of the hero-to-section-2 scroll over which the static landing
+      // logo and the flying logo cross-fade at the nav slot (arrival phase).
+      var ARRIVE_FADE = 0.12;
+      var ARRIVE_EARLY_PX = 2; // arrival counts as complete this many px before the glide's exact stop
+      // Owner, 2026-12-04: "land the logo on section 2 a little slow and
+      // smooth". The arrival does not stick to the scroll position; it CHASES
+      // it with a soft lag (exponential smoothing, time based so it feels the
+      // same on 60Hz and 120Hz), so the logo eases into its spot and settles a
+      // moment after the page stops. Bigger = slower and softer.
+      // Owner, 2026-12-04: "super slow", and the SAME speed for both trips
+      // (section 1 -> 2 arrival and section 2 -> 3 flight), so one setting.
+      var LOGO_LAG_MS = 450;
+      var flyShown = null; // the flight value actually drawn (chases the scroll-driven one)
+      var flyT = 0;
+      var arriveShown = null; // the arrival value actually drawn (chases arrive.a)
+      var arriveT = 0;
 
       var updateLogoHandoff = function () {
         ticking = false;
@@ -266,26 +335,80 @@
         // line". 0 = that line has just appeared at the bottom of the
         // viewport (it starts to scroll into view), 1 = it has reached the
         // nav (section 2 fully crossed) — both should have arrived by then.
-        var lineY = brandMark.getBoundingClientRect().bottom;
+        var bmRect = brandMark.getBoundingClientRect();
+        var lineY = bmRect.bottom;
         var vh = cachedViewportH;
         var zone = vh - getNavH();
         var progress = (vh - lineY) / zone / FLIGHT_END;
         progress = Math.max(0, Math.min(1, progress));
+        var nowT = performance.now();
 
-        if (iconFlyer) iconFlyer.update(progress);
-        if (wordFlyer) wordFlyer.update(progress);
+        // Arrival: 0 = top of the page (logo in the nav slot), 1 = section 2
+        // parked just under the nav (logo at rest in section 2).
+        // 2px early: the glide rounds its stop to a whole pixel, so the
+        // arrival must count as complete a hair before the exact stop,
+        // otherwise a leftover sub-pixel translate would block the hover zoom.
+        var stop = Math.max(1, bmRect.top + window.scrollY - getNavH() - ARRIVE_EARLY_PX);
+        var arrive = {
+          stop: stop,
+          flightY0: bmRect.bottom + window.scrollY - vh, // scroll position where the flight begins (progress 0)
+          a: stop > 0 ? Math.max(0, Math.min(1, window.scrollY / stop)) : 1
+        };
+        // Owner, 2026-12-04: \"super slow\" flight from section 2 to 3. Same soft
+        // chase as the arrival: the flight value DRAWN trails the scroll and
+        // glides on after the page stops. Above the section 2 stop the arrival
+        // owns the logo, so snap there (a jump back to the top must not leave
+        // the flight half-way).
+        var flyGoal = progress;
+        if (flyShown === null || arrive.a < 1) {
+          flyShown = flyGoal;
+        } else {
+          var flyDt = Math.min(64, nowT - flyT);
+          flyShown += (flyGoal - flyShown) * (1 - Math.exp(-flyDt / LOGO_LAG_MS));
+          // Close enough: land exactly (0.002 of a ~300px trip is under a pixel).
+          if (Math.abs(flyGoal - flyShown) < 0.002) flyShown = flyGoal;
+        }
+        flyT = nowT;
+        progress = flyShown;
+
+        // Soft chase. First run, and whenever the section 2 -> 3 flight owns
+        // the logo (progress > 0), there is nothing to chase: snap.
+        var arriveGoal = arrive.a;
+        if (arriveShown === null || progress > 0) {
+          arriveShown = arriveGoal;
+        } else {
+          var dtMs = Math.min(64, nowT - arriveT);
+          arriveShown += (arriveGoal - arriveShown) * (1 - Math.exp(-dtMs / LOGO_LAG_MS));
+          // Close enough: land exactly, so a settled logo has NO leftover
+          // transform (the hover zoom needs that).
+          if (Math.abs(arriveGoal - arriveShown) < 0.001) arriveShown = arriveGoal;
+        }
+        arriveT = nowT;
+        arrive.a = arriveShown;
+        var fade = progress > 0 ? 1 : Math.min(1, arrive.a / ARRIVE_FADE);
+
+        if (iconFlyer) iconFlyer.update(progress, arrive, fade);
+        if (wordFlyer) wordFlyer.update(progress, arrive, fade);
+
+        // The real section 3 card elements stay invisible until the flyers
+        // land on them (see .ap-app-icon / .ap-text in shared.css): the icon
+        // appears the instant the flyer hands over, the name, tagline and
+        // button fade in while the wordmark fades out.
+        var rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--ev-icon', progress >= 1 ? 1 : 0);
+        rootStyle.setProperty('--ev-text', ramp(progress, TEXT_FADE_START, TEXT_FADE_END));
 
         if (navEl) {
-          // Cross-fade the static landing logo instead of flipping it off
-          // the instant progress leaves 0. Keeps the nav branded for the
-          // first half of the flight (when the flying logo is still far
-          // away in Section 2), then fades the static one out so the
-          // arriving flying logo has an empty slot to dock into — no
-          // "logoless nav" gap, no double-image overlap at the end.
-          var landingOpacity = Math.max(0, Math.min(1, 1 - (progress - 0.5) * 2));
+          // Owner, 2026-12-04: the header slot is EMPTY while the logo is down
+          // in section 2 (arrival and the first part of the flight), so the
+          // header logo shows only at the top of the page (fading out as the
+          // flying one fades in over the first part of the arrival) and fades
+          // BACK IN as the logo lands as the Eagle View icon in section 3.
+          var landingOpacity = progress > 0 ? ramp(progress, HEADER_FADE_START, 1) : 1 - fade;
           navEl.style.setProperty('--landing-logo-opacity', landingOpacity);
-          navEl.classList.toggle('nav-past-hero', progress >= 1);
         }
+        // Still chasing? Keep drawing frames until it has landed.
+        if (arriveShown !== arriveGoal || flyShown !== flyGoal) onScroll();
       };
 
       var onScroll = function () {
@@ -315,18 +438,6 @@
       window.addEventListener('load', onResize);
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onResize);
-    }
-
-    // Section 3 feature-list calendar icon: shows today's actual date, same
-    // as the real app's CalendarIcon (src/components/Icons.jsx).
-    var apCalDay = document.getElementById('ap-cal-day');
-    if (apCalDay) {
-      var day = new Date().getDate();
-      apCalDay.textContent = day;
-      if (day < 10) {
-        apCalDay.setAttribute('font-size', '14');
-        apCalDay.setAttribute('letter-spacing', '0');
-      }
     }
   });
 })();
