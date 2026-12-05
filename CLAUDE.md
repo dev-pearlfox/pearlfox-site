@@ -206,3 +206,10 @@ How: markup `ul.bm-caps-list` inside `.bm-caps` inside `#company` (index.html; t
 - **Hidden (not overlapping) when too short:** under 500px high; wide screens under 700px; 721-900px wide under 725px high; phones under 520px high.
 - **THE LOGO'S REST POSITION MOVED (CSS only, shared.js untouched; owner approval pending, ask-first item):** with the paragraph and button gone, the logo block is no longer centred in the 1000px section; it is placed (`.brand-mark > .wrap{margin-top}` + `align-items:flex-start`) so its visual centre sits on the ring centre. Compared with the old layout the logo rests between about 100px higher (1280x720) and 80px lower (1920x1080). The flight, the dock (0px off at every width), hover, click-through and the glide were re-tested and pass, because the flight reads the real position.
 - Old capsule/staircase CSS is in `/tmp/shared.before-hex.css` (local backup only); git history has the committed capsule version (`006fa7c` and earlier).
+
+(Shipped in 1916f64, 2026-12-04: all the Eagle View / honeycomb / Section 3 work above.)
+
+## It-admin page (added 2026-12-05, owner approved the plan)
+- New page `it-admin.html` (marketing item I, see `Docs/01 AI Related/MARKETING.md`). NOT in the header menu on purpose (menu stays 8 items); linked from footers (security, services, itself) and buttons on Security and Services. In `sitemap.xml`.
+- Content is Microsoft 365 only. No Mac, no Gmail until the owner says so. Every claim was checked in the Eagle View code on 2026-12-05; re-check before changing (permissions, hosts, Supabase project, Resend).
+- `shared.css`: `.footer-links` now wraps (`flex-wrap:wrap; gap:10px 22px`) so footers no longer scroll sideways on phones. No change to shared.js or the Heart.

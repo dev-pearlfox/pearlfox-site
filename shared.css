@@ -620,7 +620,7 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;flex-
 footer .copy{font-size:13px;color:var(--text-muted);opacity:0.75;}
 footer a{color:var(--text-muted);opacity:0.9;text-decoration:none;font-size:13px;}
 footer a:hover{opacity:1;}
-.footer-links{display:flex;gap:22px;}
+.footer-links{display:flex;flex-wrap:wrap;gap:10px 22px;}
 
 footer.footer-big{padding:56px 0 32px;}
 .footer-big .fcols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px;margin-bottom:40px;}
