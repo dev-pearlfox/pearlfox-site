@@ -217,3 +217,7 @@ How: markup `ul.bm-caps-list` inside `.bm-caps` inside `#company` (index.html; t
 ## Trust Center page (added 2026-12-05)
 - New `trust.html` plus shared `doc-pages.css` (styles moved out of `it-admin.html`). Not in the header menu (stays 8 items); footers of security, services, it-admin and itself; sitemap updated.
 - Every claim was checked on 2026-12-05: both sites are on GitHub Pages and installers on GitHub Releases; no analytics scripts on the public pages; Google Fonts is loaded on the home and Team pages and jsDelivr on the Eagle View privacy page (both listed in the table); Supabase Tokyo and Resend from the app code. If a third-party script or font is added or removed, UPDATE THE TABLE in `trust.html`.
+
+- Share tags: every page in sitemap.xml carries the same og: and twitter: block (security.html is the model). When adding a public page, copy it and change title, description, url.
+
+- Security contact file: .well-known/security.txt expires 2027-12-05. Renew the date each year. Keep its Contact in sync with trust.html.
