@@ -42,8 +42,8 @@
     </a>
     <div class="navlinks">
       <a href="index.html">Home</a>
-      <a href="services.html">Services</a>
       <a href="index.html#products">Products</a>
+      <a href="services.html">Services</a>
       <a href="company.html">Company</a>
       <a href="team.html">Team</a>
       <a href="security.html">Security</a>
@@ -52,6 +52,8 @@
     </div>
   </div>
 </nav>
+
+<main id="main">
 
 <header class="pagehead">
   <div class="wrap">
@@ -74,7 +76,7 @@
   <div class="wrap">
     <h2>1. What Eagle View asks Microsoft for</h2>
     <p>All permissions are <strong>delegated</strong>: Eagle View acts as the signed-in user and can reach only what that user can reach. We list ten Microsoft Graph permissions and one Azure DevOps permission, and nothing else is registered.</p>
-    <div class="tbl-wrap">
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Permissions Eagle View asks Microsoft for">
       <table class="tbl">
         <thead><tr><th>Permission</th><th>Why Eagle View needs it</th><th>Admin approval</th></tr></thead>
         <tbody>
@@ -131,7 +133,7 @@
       <li><strong>Logs</strong> stay on the computer. They hold counts and status words, not addresses, subjects or message text.</li>
     </ul>
     <p>If you filter outbound traffic, the app needs these hosts for Microsoft 365:</p>
-    <div class="tbl-wrap">
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Hosts Eagle View connects to">
       <table class="tbl">
         <thead><tr><th>Host</th><th>Used for</th></tr></thead>
         <tbody>
@@ -182,6 +184,8 @@
     </div>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="wrap">

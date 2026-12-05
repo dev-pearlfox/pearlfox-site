@@ -207,15 +207,26 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
   .brand-mark{align-items:flex-start;}
   .brand-mark > .wrap{margin-top:calc(var(--bm-cy) - 146px);}
 }
+/* UPDATE 2026-12-05 (owner): the tiles still travel the same chain PATH below, but ALL AT ONCE (no per-tile delay) instead of one after another, then made slow and smooth (1.5s slide with a gentle overshoot, 0.9s fade). --i is now only the stacking order (z-index). Original note: */
 /* Entrance (owner idea, 2026-12-04): a CHAIN. The "Desktop Apps" tile (child 2) stays where it is and fades in; the 2nd tile comes out of it and slides to its own place, THEN the 3rd comes out of the 2nd's place, then the 4th out of the 3rd's, and so on to the last. Each tile therefore STARTS on the final spot of the tile before it: start offset = translate((--qx - --px) * --dx, (--qy - --py) * --dy), where --qx/--qy is the previous tile's cell. Cells, previous cell and order (--i) are set per layout next to the --px/--py rules (desktop ring goes clockwise round the neighbours; the tablet/phone cluster goes along the top row, then back along the bottom row). The anchor has no --qx, so it falls back to its own cell (no offset). One hop: .32s with a tiny overshoot; the next one starts .26s later (--i * 260ms). Each tile sits ABOVE the one after it (z-index falls with --i), so the next one slides out from under it. Leaving: every tile slides back to the previous tile's place and fades, quicker and calmer (.35s, no stagger). */
+/* Overshoot ("back") spring, one definition: duration + curve. The y value 2.5 > 1 makes the value pass its target (1.1 -> about 1.14) and settle; leaving dips below 1 (about 0.96). Same feel as the flying logo's hover zoom. Reuse as `scale var(--pf-spring)`. */
+:root{--pf-spring:.5s cubic-bezier(.3,2.5,.5,1);}
 .bm-cap{z-index:calc(10 - var(--i));}
 .bm-caps-ready .bm-cap{transform:translate(calc((var(--qx, var(--px)) - var(--px)) * var(--dx)),calc((var(--qy, var(--py)) - var(--py)) * var(--dy)));opacity:0;}
-.bm-caps-ready.bm-in .bm-cap{transform:none;opacity:1;transition:transform .32s cubic-bezier(.2,.9,.3,1.12) calc(var(--i) * 260ms),opacity .12s ease calc(var(--i) * 260ms),scale .25s ease 0s;}
-.bm-caps-ready.bm-in .bm-cap:nth-child(2){transition:opacity .4s ease 0s,scale .25s ease 0s;}
-/* Hover zoom (owner, 2026-12-04). Uses the separate `scale` property with its own quick transition so it never fights the slide-in. Mouse devices only. */
-.bm-cap{transition:transform .35s cubic-bezier(.4,0,1,1),opacity .3s ease,scale .25s ease 0s;}
+/* Owner 2026-12-05: the "Desktop Apps" tile (child 2, the one the others come out of) is there BEFORE section 2 lands (.bm-away = section 2 has reached the landing band, set by home-capsules.js), but invisible while the page rests on section 1. Only the other five wait for the landing. */
+.bm-caps-ready.bm-away .bm-cap:nth-child(2){opacity:1;}
+.bm-caps-ready.bm-in .bm-cap{transform:none;opacity:1;transition:transform 1.5s cubic-bezier(.34,1.56,.64,1) 0s,opacity .9s ease 0s,scale var(--pf-spring) 0s;}
+.bm-caps-ready.bm-in .bm-cap:nth-child(2){transition:scale var(--pf-spring) 0s;}
+/* Hover zoom (owner, 2026-12-04). Uses the separate `scale` property with its own spring transition (--pf-spring) so it never fights the slide-in. Mouse devices only. */
+.bm-cap{transition:transform .35s cubic-bezier(.4,0,1,1),opacity .3s ease,scale var(--pf-spring) 0s;}
 @media (hover:hover){.bm-cap{pointer-events:auto;}.bm-cap:hover{scale:1.1;}}
 @media (prefers-reduced-motion:reduce){.bm-cap,.bm-caps-ready.bm-in .bm-cap{transition:none;}.bm-cap:hover{scale:1;}}
+/* Section 2 logo + wordmark float (owner, 2026-12-05: "float up and down same like the panel on section 3"): the same 10px, 6.5s bob as the panel (apFloat3), on the separate `translate` property so it composes with the flight's inline transform and the hover zoom's scale. --lf is animated (hence @property); --lf-amp (0 to 1, set by home-logo-float.js on .brand-mark-logo) says how much of it shows: 1 only while the logo rests in section 2, 0 during any flight or measure. Without the script or @property support the float stays at 0 (nothing moves). */
+@property --lf{syntax:'<length>';inherits:false;initial-value:0px;}
+@keyframes pfLogoFloat{0%,100%{--lf:0px;}50%{--lf:-10px;}}
+@media (prefers-reduced-motion:no-preference){
+  .brand-mark-icon,.brand-mark-word{translate:0 calc(var(--lf) * var(--lf-amp,0));animation:pfLogoFloat 6.5s ease-in-out infinite;}
+}
 /* Flying-logo hover zoom (owner, 2026-12-04). Driven by home-logo-hover.js, which sets data-pf-zoom on .brand-mark-icon/.brand-mark-word (they are pointer-events:none, so :hover cannot be used; do NOT change that, it would break the nav home-link click). The zoom is the separate `scale` property; the transition keeps the filter fade (header shadow) too. */
 .brand-mark-icon[data-pf-zoom="on"],.brand-mark-word[data-pf-zoom="on"]{scale:1.1;transition:scale .5s cubic-bezier(.3,2.5,.5,1),filter .3s ease;}
 .brand-mark-icon[data-pf-zoom="off"],.brand-mark-word[data-pf-zoom="off"]{scale:1;transition:scale .5s cubic-bezier(.3,2.5,.5,1),filter .3s ease;}
@@ -275,7 +286,7 @@ header.hero.hero-scenic{padding:0;overflow:hidden;margin-top:-64px;}
 .hero-tagline{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;transform:translateY(-150px);}
 .hero-tagline h2{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:56px;letter-spacing:0.5px;color:#FFFFFF;text-shadow:0 2px 14px rgba(0,0,0,0.5);}
 .hero-tagline .tagline-dot{color:#FFFFFF;font-weight:800;line-height:1;transform:translateY(-0.28em);}
-/* Arrival on landing (owner, 2026-12-04): Work, Focus, Relax rise in one after another (dots between). CSS only. Animates the SPANS with opacity/translate/filter, never .hero-tagline's own transform (that positions it) and never the dots' transform (that centres them), so layout, heights and the flight maths are untouched. Plays once per page load. */
+/* Arrival on landing (owner, 2026-12-04): Focus, Work, Relax rise in one after another (dots between). CSS only. Animates the SPANS with opacity/translate/filter, never .hero-tagline's own transform (that positions it) and never the dots' transform (that centres them), so layout, heights and the flight maths are untouched. Plays once per page load. */
 @keyframes taglineArrive{from{opacity:0;translate:0 28px;filter:blur(8px);}to{opacity:1;translate:0 0;filter:blur(0);}}
 .hero-tagline h2>span{animation:taglineArrive .9s cubic-bezier(.2,.8,.2,1) both;}
 .hero-tagline h2>span:nth-child(1){animation-delay:.2s;}
@@ -299,7 +310,7 @@ header.hero.hero-scenic{padding:0;overflow:hidden;margin-top:-64px;}
 .nav-landing-img{animation:navLinkArrive .7s cubic-bezier(.2,.8,.2,1) 2.1s backwards;}
 @media (prefers-reduced-motion:reduce){.nav-landing-img{animation:none;}}
 /* Mild shadow on the header logo + wordmark (owner, 2026-12-04), dark and soft like the header words' shadow. Same shadow on the landing logo and, once the flying logo has docked (nav.nav-past-hero), on the flying icon + wordmark, so nothing changes at the hand-off. Section 2 keeps its big orange glow while the logo is there; the glow fades into the mild shadow over 0.3s at the dock. */
-:root{--nav-logo-shadow:drop-shadow(0 2px 6px rgba(0,0,0,0.45));}
+:root{--nav-logo-shadow:drop-shadow(0 4px 10px rgba(0,0,0,1));}
 .nav-landing-img{filter:var(--nav-logo-shadow);}
 /* Header logo hover zoom (the docked flying logo used to carry it; it no longer docks, owner approved 2026-12-04): 1.1 with the same springy ease as the header words, icon and wordmark together. Separate `scale` property; mouse devices only; reduced motion = none. */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
@@ -374,29 +385,31 @@ section.product:first-of-type{border-top:none;}
 .feature-list li::before{content:"●";color:var(--fox-orange);font-size:10px;line-height:1.8;}
 
 /* ---- about ---- */
-section.about{padding:64px 0;border-top:1px solid var(--border);text-align:center;}
-section.about h2{font-size:26px;margin:0 0 14px;}
-section.about p{max-width:600px;margin:0 auto;color:var(--text-muted);opacity:0.9;line-height:1.7;font-size:15px;}
+/* COMPACT (owner, 2026-12-05: "make this all compact and neat"): tighter padding and gaps for "What PearlFox does" and "Get in touch"; the two sections sit close together (about's bottom + contact's top = 44px instead of 128px). */
+section.about{padding:30px 0 22px;border-top:1px solid var(--border);text-align:center;}
+section.about h2{font-size:26px;margin:0 0 10px;}
+section.about p{max-width:680px;margin:0 auto;color:var(--text-muted);opacity:0.9;line-height:1.6;font-size:15px;}
 /* Extra breathing room above the About-section CTA button. */
-.about-cta{margin-top:20px;}
-.about-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:920px;margin:32px auto 0;text-align:left;}
-.about-card{background:var(--surface-a);border:1px solid var(--border);border-radius:16px;padding:22px 22px 20px;}
-.about-card h3{font-size:17px;margin:0 0 8px;color:var(--fox-bright);}
-section.about .about-card p{max-width:none;margin:0;font-size:14.5px;line-height:1.6;}
+.about-cta{margin-top:22px;}
+.about-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1040px;margin:22px auto 0;text-align:left;}
+.about-card{background:var(--surface-a);border:1px solid var(--border);border-radius:16px;padding:18px 20px 16px;}
+.about-card h3{font-size:17px;margin:0 0 6px;color:var(--fox-bright);}
+section.about .about-card p{max-width:none;margin:0;font-size:14.5px;line-height:1.5;}
 @media (max-width:720px){.about-cards{grid-template-columns:1fr;}}
 
 /* ---- contact ---- */
-section.contact{padding:64px 0;text-align:center;}
+section.contact{padding:8px 0 26px;text-align:center;}
 .contact-card{
-  max-width:480px;margin:0 auto;
+  max-width:560px;margin:0 auto;
   background:linear-gradient(160deg,var(--surface-a),var(--surface-b));
   border:1px solid var(--border);
-  border-radius:20px;padding:48px 32px;
+  border-radius:20px;padding:30px 28px 28px;
 }
-.contact-card p{color:var(--text-muted);opacity:0.9;line-height:1.6;font-size:15px;margin:0 0 24px;}
+.contact-card h2{font-size:26px;margin:0 0 10px;}
+.contact-card p{color:var(--text-muted);opacity:0.9;line-height:1.55;font-size:15px;margin:0 0 14px;}
 .contact-email{
   display:inline-block;font-size:20px;font-weight:700;color:var(--text);
-  text-decoration:none;margin-bottom:24px;
+  text-decoration:none;margin-bottom:16px;
 }
 .contact-email .fox{background:linear-gradient(135deg,var(--fox-bright),var(--fox-deep));-webkit-background-clip:text;background-clip:text;color:transparent;}
 
@@ -420,30 +433,41 @@ section.app-preview::before{
    screenshot's 416:1298 aspect ≈ 593px), and vertically centered the same
    way .ap-visual centers the panel, so the two line up as a pair. */
 /* COMPACT (owner, 2026-12-04): the card wraps its content (no fixed height, no full-column width) and sits in the middle of its column. It keeps margin-top:-100px so its centre still lines up with the panel's centre; section 3's height comes from .ap-visual, so it stays 817px. */
-.ap-text{background:rgba(0,0,0,0.85);border-radius:20px;padding:28px 40px 32px;height:auto;justify-self:center;max-width:100%;margin-top:-100px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;}
-.ap-text h3{font-size:36px;margin:0 0 8px;letter-spacing:-0.4px;font-weight:800;}
+.ap-text{background:none;border-radius:0;padding:0;height:auto;justify-self:center;max-width:100%;margin-top:-100px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;}
+.ap-text h3{font-size:40px;margin:0 0 4px;letter-spacing:-0.6px;font-weight:800;color:#fff;}
 /* Simple card (owner, 2026-12-04): just the Eagle View app icon, its name, what it is, and the button. Centred. The icon is the real app icon (256px file shown at 128px so it stays sharp on retina screens). */
 .ap-text{align-items:center;text-align:center;}
 /* Hidden until the flying logo has landed on them (owner, 2026-12-04: the PearlFox logo flies down, turns into this icon and the wordmark into this name). shared.js sets --ev-icon (0 until the icon flyer lands, then 1) and --ev-text (0 to 1 over the second half of the flight). No JS = no variable = visible. */
 .ap-app-icon{opacity:var(--ev-icon,1);}
 .ap-text h3,.ap-text > p.ap-tag,.ap-text .btn-explore{opacity:var(--ev-text,1);}
 /* Container (owner, 2026-12-04: "bring the same container back"): the dark card (rgba(0,0,0,0.85), 20px radius, same as the original) holds the "Product 1" title, the Eagle View icon, name, tagline and button, all centred. */
-.ap-title{font-size:42px;font-weight:800;letter-spacing:-0.4px;color:#FFFFFF;margin:0 0 28px;line-height:1.1;}
-.ap-app-icon{width:128px;height:128px;display:block;margin:0 0 24px;border-radius:29px;filter:drop-shadow(0 14px 30px rgba(0,0,0,0.55)) drop-shadow(0 0 38px rgba(60,190,175,0.22));}
-.ap-text > p.ap-tag{font-size:15px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--pearl-cream);opacity:1;line-height:1.4;margin:0 0 34px;}
+.ap-app-icon{width:132px;height:132px;display:block;margin:0 0 12px;border-radius:30px;filter:drop-shadow(0 14px 30px rgba(0,0,0,0.55)) drop-shadow(0 0 38px rgba(60,190,175,0.22));}
+.ap-text > p.ap-tag{font-size:17px;font-weight:700;letter-spacing:1px;text-transform:none;color:#fff;opacity:1;line-height:1.4;margin:0 0 16px;}
+/* Owner 2026-12-05: "remove the logo container and make the eagle view icon big". No box any more, so the title and tagline carry their own dark halo to stay readable on the wood, and the button is solid teal (the app's colour) so it does not melt into the table. */
+.ap-text h3,.ap-text > p.ap-tag{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85),0 0 34px rgba(0,0,0,.7);}
+.ap-text > p.ap-tag{text-shadow:0 3px 4px rgba(0,0,0,1),0 0 8px rgba(0,0,0,1),0 0 18px rgba(0,0,0,.95),0 0 38px rgba(0,0,0,.85);}
+/* Compact card (owner, 2026-12-05: "make compact the logo container on sec three only"): the button is styled here (solid teal since 2026-12-05), inside the card only; the global .btn-explore / .btn-secondary rules are untouched. */
+.ap-text .btn-explore,.ap-text .btn-explore:hover{padding:9px 24px;font-size:15px;font-weight:700;background:rgb(0,212,200);border-color:rgb(0,212,200);color:#06201f;box-shadow:0 6px 18px rgba(0,0,0,.45);}
+/* Hover (owner, 2026-12-05): icon, name, tagline and button each zoom 1.1 with the overshoot spring (--pf-spring, same as the logo and the hex tiles), and the button's arrow nudges forward and back while hovered. Separate `scale` / `translate` properties, so the Heart's opacity vars and the swap animation are untouched. Mouse devices only; no motion with reduced motion. */
+.ap-text .ap-arrow{display:inline-block;}
+@keyframes apArrowNudge{0%,100%{translate:0 0;}50%{translate:6px 0;}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .ap-app-icon,.ap-text h3,.ap-text > p.ap-tag,.ap-text .btn-explore{transition:scale var(--pf-spring);}
+  .ap-app-icon:hover,.ap-text h3:hover,.ap-text > p.ap-tag:hover,.ap-text .btn-explore:hover{scale:1.1;}
+  .ap-text .btn-explore:hover .ap-arrow{animation:apArrowNudge .7s ease-in-out infinite;}
+}
 
 .ap-visual{position:relative;min-height:640px;display:flex;align-items:center;justify-content:center;}
 .ap-ring{position:absolute;border-radius:50%;border:1px solid var(--border);pointer-events:none;}
 .ap-ring1{top:50%;left:50%;width:340px;height:340px;margin:-170px 0 0 -170px;animation:apPulseRing 4s ease-in-out infinite;}
 .ap-ring2{top:50%;left:50%;width:400px;height:400px;margin:-200px 0 0 -200px;animation:apPulseRing 4s 1.5s ease-in-out infinite;}
 
-.ap-panel{
-  position:relative;z-index:1;width:190px;margin-top:-100px;
-  background:linear-gradient(160deg,#1A1410,#0B0704);
-  border:1px solid var(--border-strong);border-radius:18px;overflow:hidden;
-  box-shadow:0 40px 80px rgba(0,0,0,0.55),0 0 60px rgba(252,130,21,0.08);
-}
-.ap-panel-shot{width:100%;height:auto;display:block;}
+/* The screenshot is a transparent cut-out: the real panel (416 px of 444) plus the
+   toggle strip (28 px) sticking out on the left. So the box has NO background, border or
+   clipping; the box stays 190 px wide for the panel itself and the image is widened
+   to 444/416 and pulled left by 28/416 so the toggle hangs outside. */
+.ap-panel{position:relative;z-index:1;width:var(--ap-pw,230px);margin-top:-100px;}
+.ap-panel-shot{display:block;height:auto;max-width:none;width:calc(100% * 444 / 416);margin-left:calc(-100% * 28 / 416);filter:drop-shadow(0 30px 40px rgba(0,0,0,0.5)) drop-shadow(0 0 30px rgba(252,130,21,0.10));}
 .ap-panel-head{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;}
 .ap-panel-icon{width:26px;height:26px;border-radius:7px;}
 .ap-panel-title{font-size:13.5px;font-weight:800;color:var(--pearl-light);letter-spacing:0.2px;}
@@ -470,12 +494,27 @@ section.app-preview::before{
 }
 .ap-chip-l{color:var(--text-muted);opacity:0.7;font-size:10px;}
 .ap-chip-v{color:var(--pearl-light);font-weight:700;font-size:12px;margin-top:2px;}
-.ap-chip-v.ap-red{color:#FF6B5A;}
 .ap-chip-s{color:var(--text-muted);opacity:0.6;font-size:10px;margin-top:2px;}
 .ap-chip-top{display:flex;align-items:center;gap:6px;}
 .ap-chip-dot{width:5px;height:5px;border-radius:50%;background:var(--fox-bright);box-shadow:0 0 6px var(--fox-bright);animation:apPulseDot 1.6s ease-in-out infinite;}
-.ap-chip3 .ap-chip-v{color:var(--fox-bright);font-size:10px;letter-spacing:1px;}
 .ap-chip1{top:14%;left:2%;margin-top:-50px;animation:apFloat2 5s ease-in-out infinite;}
+/* "Unread mails" box, bigger and easier to read (owner, 2026-12-05: "make this box little big and the font inside little big and visible"). From 2026-12-05 (owner: "whatever we did to this same thing do for the other two boxes too") all three boxes use this size and look. Text goes from 10/12/10px to 13/17/12px, the labels are brighter (they were 60-70% see-through), the box is darker behind the text and a bit rounder. */
+.ap-chip{padding:14px 20px;border-radius:14px;background:rgba(0,0,0,0.78);}
+.ap-chip .ap-chip-l{font-size:13px;opacity:0.9;}
+.ap-chip .ap-chip-v{font-size:17px;margin-top:3px;}
+.ap-chip .ap-chip-s{font-size:12px;opacity:0.85;margin-top:3px;}
+/* The box keeps one size while its text changes (so its right edge, where the line starts, does not jump), and the text fades and drops 4px while it is swapped by home-chip-line.js. */
+.ap-chip{min-width:141px;box-sizing:border-box;}
+.ap-chip > div{transition:opacity .26s ease,translate .26s ease;}
+.ap-chip.ap-swap > div{opacity:0;translate:0 4px;}
+@media (prefers-reduced-motion:reduce){.ap-chip > div{transition:none;}}
+/* Line from that box to the row it talks about (owner, 2026-12-05: "modern connection line", then "stable glow line, not a moving LED"). home-chip-line.js sets the path every frame and adds .ap-link-on while the box and the open panel are showing. One steady line with a soft glow of its own colour, a dot with a steady halo where it meets the row. Nothing travels or pulses, so reduced motion needs no special case. */
+.ap-link{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;opacity:0;transition:opacity .45s ease;--ap-link-rgb:0,212,200;}/* the app's teal #00D4C8, the same for every row (owner, 2026-12-05: "keep the previous colour with glow for all three rows"); the one place to change the line's colour */
+.ap-link.ap-link-on{opacity:1;}
+.ap-link path{fill:none;stroke:rgb(var(--ap-link-rgb));stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(var(--ap-link-rgb),.9)) drop-shadow(0 0 8px rgba(var(--ap-link-rgb),.55));}
+.ap-link-dot{r:4;fill:rgb(var(--ap-link-rgb));filter:drop-shadow(0 0 6px rgba(var(--ap-link-rgb),.95));}
+.ap-link-ring{r:4;fill:none;stroke:rgb(var(--ap-link-rgb));stroke-width:1.5;opacity:.4;transform-box:fill-box;transform-origin:center;transform:scale(2.4);}
+
 /* chip2/chip3 are bottom-anchored (top:auto) — margin-top is a no-op there,
    since the browser just re-solves the auto top to keep the bottom-anchored
    position fixed, cancelling the margin out. Folding the offset into the
@@ -483,6 +522,15 @@ section.app-preview::before{
    works for a bottom-anchored element. */
 .ap-chip2{bottom:calc(26% + 150px);right:0%;animation:apFloat1 6s ease-in-out infinite;}
 .ap-chip3{bottom:calc(6% + 100px);left:calc(-6% + 40px);animation:apFloat3 5.5s ease-in-out infinite;}
+/* Equal distance (owner, 2026-12-05: "small box around the panel need equal distance on both side"). On wide screens the boxes are placed from the PANEL's own edges, not from percentages of the area: the panel is centred in .ap-visual, so the left boxes end --ap-gap before its left edge and the right box starts --ap-gap after its right edge. --ap-pw is the panel width (kept in step with .ap-panel width below). Below 980px wide the old placement stays (with a fixed gap the right box would touch or leave the screen edge at 901-950px). */
+.ap-visual{--ap-pw:230px;--ap-gap:16px;--ap-gap-left-extra:50px;--ap-gap-right-extra:clamp(0px,calc(38.3vw - 419px),50px);}/* --ap-gap-left-extra: the two LEFT boxes sit this much further from the panel than the right box does (owner, 2026-12-05: "move little left further"); 0px gives the equal gaps back */
+@media (min-width:980px){
+  .ap-chip1,.ap-chip3{left:auto;right:calc(50% + var(--ap-pw) / 2 + var(--ap-gap) + var(--ap-gap-left-extra));}
+  /* Box 2 sits level with the Jira row (owner, 2026-12-05: "move the second box straight to Jira row upward"), so its line to Jira is straight and the lines to ServiceNow (above) and Azure Boards (below) fan out. Jira is 438px down the 1117px picture; the panel is 618px tall and starts 41px above the top of .ap-visual, so the row is 201px from the top; margin-top is half the box's height (87px). It also gets a gap on the right like the left boxes so its line has room; the gap shrinks on narrower screens so the box never runs off the screen (the line hides itself when less than 24px of room is left). */
+  /* Box 3 sits level with the Slack row (owner, 2026-12-05: "move the third floating box up straight to slack row"): Slack is 680px down the 1117px picture, so the row is -41 + 680/1117*618 = 335px from the top of .ap-visual; its line to Teams (just above) goes up a little. */
+  .ap-chip3{bottom:auto;top:335px;margin-top:-44px;}
+  .ap-chip2{right:auto;bottom:auto;top:201px;margin-top:-44px;left:calc(50% + var(--ap-pw) / 2 + var(--ap-gap) + var(--ap-gap-right-extra));}
+}
 
 @keyframes apFloat1{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
 @keyframes apFloat2{0%,100%{transform:translateY(0);}50%{transform:translateY(12px);}}
@@ -507,8 +555,133 @@ section.app-preview::before{
   .ap-reveal-ready .ap-panel,.ap-reveal-ready .ap-chip{opacity:1;translate:none;filter:none;transition:none;}
 }
 
+/* Click to open (owner, 2026-12-05): on landing, the panel is tucked behind its own right edge and only the toggle shows, with a pulse and a "Click to open" hint. A click slides the panel out to the left like the real app, then one light sweep plays across it (same colours as the app's .app-shine-once), then the three floating boxes arrive. Clicking the toggle again slides it back in. Leaving the section resets it, so it replays every visit.
+   Everything here is gated by .ap-click-ready, which home-product-reveal.js adds only when it can run AND reduced motion is off. Without it (no JS, reduced motion) the panel is simply shown open, the toggle, hint and sweep stay display:none.
+   Section classes: ap-open (panel out; the sweep starts with it), ap-settled (slide finished, clip off so the shadow is not cut), ap-chips-on (boxes may show, after the sweep).
+   Maths: the image is 444 wide = 416 panel + 28 toggle strip on the left. --ap-tw is the toggle width as a share of the panel width. Closed = image pushed right by one panel width (416/444 of its own width), so only the toggle is left of the clip line. */
+.ap-toggle,.ap-hint,.ap-shine{display:none;}
+/* --ap-ih is the screenshot's pixel height (index.html width/height must match it); the toggle sits 577px from the top of it and is 73px tall, the corners are 22px. Change the picture, change --ap-ih (and those two numbers if the toggle moved). */
+.ap-click-ready{--ap-tw:calc(28 / 416 * 100%);--ap-ih:1117;--ap-ease:cubic-bezier(.22,1,.36,1);}
+/* the clip stops 1px short of the edge line: the image sits on a fractional pixel, and with a clip exactly on the line one column of the hidden panel's edge shows as a hairline */
+.ap-click-ready .ap-clip{clip-path:inset(-300px 1px -300px -300px);}
+.ap-click-ready.ap-settled .ap-clip{clip-path:none;}
+.ap-click-ready .ap-panel-shot{transition:translate .8s var(--ap-ease),filter .8s var(--ap-ease);}
+.ap-click-ready .ap-badges{transition:translate .8s var(--ap-ease);}
+/* closed: no shadow either, or the hidden body's shadow spreads ~100px to the left of the edge line and darkens the page there; it fades in while the panel slides out */
+.ap-click-ready:not(.ap-open) .ap-panel-shot{translate:calc(416 / 444 * 100%) 0;filter:none;}
+.ap-click-ready:not(.ap-open) .ap-badges{translate:calc(416 / 444 * 100%) 0;}
+/* Row badges (owner, 2026-12-05: "badge can shake like in our app"). The number pills are real elements laid over the picture (the picture itself has them blanked out), so one can shake at a time. The layer has the picture's size and position and slides with it, same .8s curve. Size: the layer is a size container, 100cqw = the picture's 444px; the app's 13px text is 25.2px of it = 5.676cqw, and every other size is in em, shaped like the app's .status-count (App.css): side padding 9px, min-width 26px, bold, 99px radius, teal gradient. --y is the row's centre in picture pixels (1117 tall); the pill is 36px high and its colours are sampled from the original picture's pill (muted next to the app's raw #00A896 gradient), so the badges blend in with the picture. Shake = the app's badgeVibrate keyframes, 0.55s, twice. */
+.ap-badges{position:absolute;top:0;left:calc(-100% * 28 / 416);width:calc(100% * 444 / 416);aspect-ratio:444 / 1117;container-type:inline-size;pointer-events:none;}
+.ap-badge{position:absolute;box-sizing:border-box;left:calc(376 / 444 * 100%);top:calc((var(--y) - 18.5) / var(--ap-ih,1117) * 100%);min-width:2em;height:1.4286em;padding:0 .692em;font-size:5.676cqw;font-weight:700;line-height:1.4286em;text-align:center;color:#fff;border-radius:99px;background:linear-gradient(180deg,#46998a 0%,#33796f 55%,#27605a 100%);box-shadow:inset 0 .077em 0 rgba(255,255,255,.15),inset 0 -.077em 0 rgba(0,0,0,.25);}
+@keyframes apBadgeVibrate{0%,100%{transform:translateX(0) scale(1);}15%{transform:translateX(-3px) scale(1.08);}30%{transform:translateX(3px) scale(1.08);}45%{transform:translateX(-2px) scale(1.05);}60%{transform:translateX(2px) scale(1.05);}75%{transform:translateX(-1px) scale(1.02);}90%{transform:translateX(1px) scale(1.02);}}
+@media (prefers-reduced-motion:no-preference){.ap-badge.ap-shake{animation:apBadgeVibrate .55s ease-in-out 2;}}
+/* the toggle: a real button laid exactly over the toggle strip in the image; its ::after widens the hit area for fingers */
+.ap-click-ready .ap-toggle{display:block;position:absolute;z-index:3;top:calc(577 / var(--ap-ih) * 100%);height:calc(73 / var(--ap-ih) * 100%);width:var(--ap-tw);left:calc(0% - var(--ap-tw));margin:0;padding:0;border:0;border-radius:6px 0 0 6px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:left .8s var(--ap-ease);}
+.ap-click-ready .ap-toggle::after{content:'';position:absolute;inset:-14px -4px -14px -20px;}
+.ap-click-ready:not(.ap-open) .ap-toggle{left:calc(100% - var(--ap-tw));animation:apTogglePulse 2.4s ease-in-out infinite;}
+.ap-click-ready .ap-toggle:focus-visible{outline:2px solid var(--fox-bright);outline-offset:3px;}
+/* Ripple on the closed panel's toggle (owner, 2026-12-05: bigger, more visible, teal blue like the app). The teal is the app's own: #00D4C8 (rgb 0,212,200), the colour of its
+   wcGlowTeal glow; its toggle also turns #20C4B5 / #009B8D on hover. Three thin rings grow out of the toggle one third of a cycle apart (so one is always visible) and fade
+   as they grow, up to 46px out (the old orange halo reached 14px); the toggle breathes a teal glow underneath. The rings are real child elements because ::before/::after
+   are taken (::after is the finger-sized hit area); pointer-events:none so they never change what a click hits. Not rendered while the panel is open. */
+@keyframes apTogglePulse{0%,100%{box-shadow:0 0 10px 0 rgba(0,212,200,0.45);}50%{box-shadow:0 0 24px 5px rgba(0,212,200,0.85);}}
+.ap-ripple{display:none;}
+.ap-click-ready:not(.ap-open) .ap-ripple{display:block;position:absolute;inset:0;box-sizing:border-box;border:2px solid rgb(0,212,200);border-radius:8px;
+  box-shadow:0 0 12px rgba(0,212,200,0.6),inset 0 0 8px rgba(0,212,200,0.35);pointer-events:none;opacity:0;animation:apToggleRipple 2.4s ease-out infinite;}
+.ap-click-ready:not(.ap-open) .ap-ripple:nth-of-type(1){animation-delay:-1.6s;}
+.ap-click-ready:not(.ap-open) .ap-ripple:nth-of-type(2){animation-delay:-.8s;}
+@keyframes apToggleRipple{0%{inset:0;opacity:.95;border-radius:8px;}55%{inset:-28px;opacity:.55;border-radius:30px;}100%{inset:-46px;opacity:0;border-radius:46px;}}
+.ap-click-ready .ap-hint{display:flex;align-items:center;gap:6px;position:absolute;z-index:4;top:calc(613.5 / var(--ap-ih) * 100% - 19px);right:calc(var(--ap-tw) + 14px);height:38px;padding:0 15px 0 18px;white-space:nowrap;font-size:14px;font-weight:600;letter-spacing:0.3px;color:var(--fox-bright);background:rgba(0,0,0,0.7);border:1px solid var(--border-strong);border-radius:999px;backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,0.4);pointer-events:none;opacity:0;transition:opacity .25s ease;}
+.ap-click-ready .ap-hint::after{content:'\203A';font-size:19px;line-height:1;animation:apHintNudge 1.4s ease-in-out infinite;}
+.ap-click-ready.ap-in:not(.ap-open) .ap-hint{opacity:1;transition:opacity .4s ease .9s;}
+@keyframes apHintNudge{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
+/* one light sweep, copied from the app (.app-shine-once in App.css), clipped to the panel's own rounded shape (22 of 416 px wide = 5.29%; tall = 22 / --ap-ih) */
+.ap-click-ready .ap-shine{display:block;position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:5.29% / calc(22 / var(--ap-ih) * 100%);pointer-events:none;opacity:0;}
+.ap-click-ready .ap-shine.ap-shining{opacity:1;}
+/* The sweep starts at the click, while the panel is still sliding out (owner, 2026-12-05), so the shine box rides on the panel: same slide as the image (one panel width = 100% of this box, same .8s curve) and it sits INSIDE .ap-clip, so the edge line hides it exactly like the hidden panel. */
+.ap-click-ready .ap-shine{transition:translate .8s var(--ap-ease);}
+.ap-click-ready:not(.ap-open) .ap-shine{translate:100% 0;}
+.ap-click-ready .ap-shine::after{content:'';position:absolute;top:-20%;left:130%;width:35%;height:140%;transform:skewX(-18deg);background:linear-gradient(to right,transparent 0%,rgba(255,245,180,0.35) 35%,rgba(255,255,255,0.75) 50%,rgba(255,245,180,0.35) 65%,transparent 100%);}
+.ap-click-ready .ap-shine.ap-shining::after{animation:apShineSweep 1s ease-in-out forwards;}
+@keyframes apShineSweep{0%{left:130%;}100%{left:-55%;}}
+/* the floating boxes wait for the click (higher specificity than the arrival rule above on purpose), then arrive one after another */
+.ap-reveal-ready.ap-click-ready:not(.ap-chips-on) .ap-chip{opacity:0;translate:0 28px;filter:blur(8px);transition:opacity .3s ease,translate .3s ease,filter .3s ease;}
+.ap-click-ready .ap-chip1{--d:.1s;}
+.ap-click-ready .ap-chip2{--d:.35s;}
+.ap-click-ready .ap-chip3{--d:.6s;}
+
+/* ---- Product picker capsule (owner, 2026-12-05) ----
+   Bottom middle of section 3, absolutely placed inside the section's own bottom padding, so the section's height (a Heart number) does not change.
+   Look = frosted glass (see-through, blurs the picture behind, reflections), tinted in the Eagle View icon's teal.
+   Hidden until home-product-picker.js adds .ap-pick-ready. The glass is placed by its left and right edges; the edge it moves TOWARD travels
+   fast and the other edge follows later, so the blob stretches and then pulls together (the squash is a short animate() in the script). */
+.ap-picker{display:none;position:absolute;left:50%;bottom:20px;translate:-50% 0;z-index:2;align-items:center;gap:12px;padding:5px 5px 5px 18px;border-radius:999px;
+  /* Glass (owner, 2026-12-05: "the product capsule want to be like a glass with background reflection"): see-through teal-tinted body that blurs and brightens whatever is behind it (the photo and the wood), a bright edge, a soft inner glow, and the reflections drawn by ::before below. */
+  background:linear-gradient(180deg,rgba(120,220,210,0.20) 0%,rgba(14,52,50,0.34) 55%,rgba(6,26,26,0.46) 100%);border:1px solid rgba(215,255,250,0.38);
+  -webkit-backdrop-filter:blur(14px) saturate(1.7) brightness(1.08);backdrop-filter:blur(14px) saturate(1.7) brightness(1.08);
+  box-shadow:0 10px 30px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.6),inset 0 -1px 0 rgba(255,255,255,0.12),inset 0 0 14px rgba(150,240,230,0.16);}
+/* Reflections: a curved bright sheen on the upper half (the classic glass highlight, fading out at its lower edge) and a slanted streak of light across the body. Pure decoration, does not take clicks. */
+.ap-picker::before{content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,0.36) 0%,rgba(255,255,255,0.10) 44%,rgba(255,255,255,0) 50%),linear-gradient(112deg,rgba(255,255,255,0) 22%,rgba(255,255,255,0.20) 34%,rgba(255,255,255,0) 46%);}
+.ap-pick-label{position:relative;}
+.ap-pick-ready .ap-picker{display:flex;}
+.ap-pick-label{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--pearl-cream);}
+.ap-pick-track{position:relative;display:flex;gap:2px;height:34px;}
+.ap-picker [role="tab"]{position:relative;z-index:1;width:40px;height:34px;padding:0;border:0;border-radius:999px;background:none;cursor:pointer;font:inherit;font-size:15px;font-weight:800;color:rgba(255,255,255,0.6);-webkit-tap-highlight-color:transparent;transition:color .3s ease;}
+.ap-picker [role="tab"]:hover{color:rgba(255,255,255,0.9);}
+.ap-picker [role="tab"][aria-selected="true"]{color:#fff;}
+.ap-picker [role="tab"]:focus-visible{outline:2px solid rgba(255,255,255,0.85);outline-offset:1px;}
+.ap-pick-glass{position:absolute;top:0;bottom:0;left:var(--gl,0px);right:var(--gr,0px);border-radius:999px;pointer-events:none;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(210,255,250,0.42) 0%,rgba(150,235,225,0.14) 52%,rgba(210,255,250,0.26) 100%);border:1px solid rgba(220,255,250,0.45);
+  -webkit-backdrop-filter:blur(5px) saturate(1.6);backdrop-filter:blur(5px) saturate(1.6);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.75),inset 0 -3px 6px rgba(150,235,225,0.22),0 4px 12px rgba(0,0,0,0.4),0 0 16px rgba(90,220,205,0.28);
+  transition:left .55s cubic-bezier(.3,1.45,.5,1) .06s,right .34s cubic-bezier(.2,.9,.3,1);}
+.ap-pick-glass::after{content:'';position:absolute;top:2px;left:14%;right:14%;height:38%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,0.55),rgba(255,255,255,0));}
+.ap-pick-track.to-left .ap-pick-glass{transition:right .55s cubic-bezier(.3,1.45,.5,1) .06s,left .34s cubic-bezier(.2,.9,.3,1);}
+
+/* Products 2 and 3 are empty boxes for now (owner, 2026-12-05): the card keeps its size and look but its content fades out; the panel's place gets
+   a same-size dark box. Only new selectors, the Heart's --ev-icon / --ev-text opacity rules are untouched; the content comes back with a short fade. */
+.ap-panel::before{content:'';position:absolute;inset:0;border-radius:20px;background:rgba(0,0,0,0.85);box-shadow:0 30px 40px -12px rgba(0,0,0,0.5);opacity:0;translate:var(--ap-slide) 0;pointer-events:none;transition:opacity .3s ease,translate var(--ap-slide-t,.5s cubic-bezier(.22,1,.36,1));}
+#products:not([data-product="1"]) .ap-panel::before{opacity:1;translate:0 0;}
+/* Slide between products (owner, 2026-12-05: "in between the products we need a left side slide transition"). Going forward (1 to 2 to 3) the old content slides out to the LEFT and the new slides in from the RIGHT; going back it is mirrored. Product 1's content parks on the LEFT whenever it is not shown (it always leaves forward and always returns backward, so one fixed spot is enough); the empty box for 2 and 3 parks on the RIGHT (it enters forward, leaves backward). 2 to 3 is slid by home-product-picker.js. --ap-slide is the distance (knob), --ap-slide-t the timing. */
+/* From the screen edge (owner, 2026-12-05: "the product slide should happen from the screen edge smoothly"): the distance is one full screen width (was 70px), so new content enters from beyond the right edge (left edge when going back) and old content leaves past the opposite edge; the glide is .8s (was .5s) so the longer trip stays smooth, and the easing is a gentle start and a long soft landing (.4,0,.2,1) instead of the old fast-then-crawl one. --ap-slide-t (time and easing) is read by home-product-picker.js too. The section already clips (overflow:hidden), so content parked off-screen does not widen the page. */
+#products{--ap-slide:100vw;--ap-slide-t:.8s cubic-bezier(.4,0,.2,1);}
+/* Names for products 2 and 3 (owner, 2026-12-05): .ap-alt blocks share the card's grid cell and look (they are .ap-text too). Hidden unless their number is the picked one; parked on the RIGHT while they are still to come and on the LEFT once passed, so they slide in and out the right way for forward and back. */
+.ap-grid > .ap-text,.ap-grid > .ap-alt{grid-column:1;grid-row:1;}
+.ap-grid > .ap-visual{grid-column:2;grid-row:1;}
+.ap-alt{opacity:0;visibility:hidden;translate:var(--ap-slide) 0;pointer-events:none;transition:opacity .3s ease,translate var(--ap-slide-t,.5s cubic-bezier(.22,1,.36,1)),visibility 0s linear .3s;}
+.ap-alt > p.ap-tag{margin-bottom:0;}
+#products[data-product="2"] .ap-alt[data-for="2"],#products[data-product="3"] .ap-alt[data-for="3"]{opacity:1;visibility:visible;translate:0 0;pointer-events:auto;transition:opacity .4s ease .1s,translate var(--ap-slide-t,.5s cubic-bezier(.22,1,.36,1)),visibility 0s;}
+#products[data-product="3"] .ap-alt[data-for="2"]{translate:calc(var(--ap-slide) * -1) 0;}
+#products:not([data-product="1"]) .ap-text:not(.ap-alt) > *,
+#products:not([data-product="1"]) .ap-panel > *{opacity:0;visibility:hidden;translate:calc(var(--ap-slide) * -1) 0;transition:opacity .3s ease,translate var(--ap-slide-t,.5s cubic-bezier(.22,1,.36,1)),visibility 0s linear .3s;}
+#products:not([data-product="1"]) .ap-chip{opacity:0;visibility:hidden;translate:calc(var(--ap-slide) * -1) 0;filter:blur(8px);transition:opacity .3s ease,translate var(--ap-slide-t,.5s cubic-bezier(.22,1,.36,1)),filter .3s ease,visibility 0s linear .3s;}
+/* Scroll pin (owner, 2026-12-05: "product 2 and 3 also need scroll pin"): home-product-picker.js adds .ap-pin-on to the wrapper only when it can pin (wide screen, tall enough window, motion allowed). The section then sticks at the nav line while the page scrolls through a runway (the ::after spacer, 1.5 screens, set in px by the script as --ap-run); how far the page has scrolled through the runway picks product 1, 2 or 3. --ap-pin-top is the nav height, or higher on a short window so the capsule at the bottom stays on screen. Not pinned: phones and the stacked layout (900px and below), windows under 740px tall, reduced motion; there the numbers work by click and tap only. */
+.ap-pin-on > section.app-preview{position:sticky;top:var(--ap-pin-top,64px);}
+.ap-pin-on::after{content:'';display:block;height:var(--ap-run,0px);}
+@keyframes apSwapIn{from{opacity:0;translate:calc(var(--ap-slide) * -1) 0;}}
+#products[data-product="1"].ap-swapped .ap-text > *,
+#products[data-product="1"].ap-swapped .ap-panel > .ap-clip{animation:apSwapIn var(--ap-slide-t) backwards;}
+@media (prefers-reduced-motion:reduce){
+  .ap-pick-glass,.ap-pick-track.to-left .ap-pick-glass,.ap-panel::before{transition:none;}
+  #products:not([data-product="1"]) .ap-text > *,#products:not([data-product="1"]) .ap-panel > *,#products:not([data-product="1"]) .ap-chip{transition:none;}
+  #products[data-product="1"].ap-swapped .ap-text > *,#products[data-product="1"].ap-swapped .ap-panel > .ap-clip{animation:none;}
+}
+/* EventX panel picture (owner, 2026-12-05: "keep this image on the EventX product panel ... change the panel width and keep this image according to our panel height"). On product 2 the picture takes the place of the dark box: it is as tall as the panel (height:100%) and as wide as its own shape needs (854:970), centred on the panel (left:50% plus translateX(-50%); the separate `translate` is left free for the slide), so it is wider than the 230px panel. object-fit:contain keeps its shape if --ap-art-max (a width limit set below for narrow screens) has to squeeze it, so it never leaves the screen. It slides with the same distance and timing as the other product content (parked right while still to come, left once passed). Product 3 keeps the dark box. */
+.ap-panel > .ap-art{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:100%;width:auto;max-width:var(--ap-art-max,calc(100vw - 32px));object-fit:contain;pointer-events:none;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45));opacity:0;visibility:hidden;translate:var(--ap-slide) 0;transition:opacity .3s ease,translate var(--ap-slide-t),visibility 0s linear .3s;}
+#products[data-product="2"] .ap-panel > .ap-art{opacity:1;visibility:visible;translate:0 0;transition:opacity .4s ease .1s,translate var(--ap-slide-t),visibility 0s;}
+#products[data-product="2"] .ap-panel::before{opacity:0;}
+/* Between 901 and 1099px the picture column is close to the right edge of the screen, so the picture is limited to what fits: twice the room from the panel's centre to the right edge, less 16px. The room grows about 0.383px per px of screen width (measured), hence this line. */
+@media (min-width:901px) and (max-width:1099px){.ap-panel > .ap-art{--ap-art-max:calc(76.6vw - 312px);}}
+@media (prefers-reduced-motion:reduce){.ap-panel > .ap-art,#products[data-product="2"] .ap-panel > .ap-art{transition:none;}}
+@media (max-width:720px){
+  .ap-picker{bottom:6px;padding:3px 4px 3px 14px;gap:8px;}
+  .ap-pick-label{font-size:11px;letter-spacing:1.3px;}
+}
+
 @media (max-width:900px){
   .ap-grid{grid-template-columns:1fr;gap:40px;top:0;}
+  .ap-grid > .ap-visual{grid-column:1;grid-row:2;}
   .ap-visual{min-height:520px;}
   /* Fixed desktop height + negative margin only make sense when ap-text sits
      next to the panel. Once stacked, let it size to content. */
@@ -517,37 +690,35 @@ section.app-preview::before{
 }
 @media (max-width:720px){
   section.app-preview{padding:64px 0;}
-  .ap-text{padding:24px 32px 28px;border-radius:16px;}
-  .ap-text h3{font-size:30px;}
-  .ap-title{font-size:32px;margin-bottom:20px;}
-  .ap-app-icon{width:108px;height:108px;border-radius:25px;}
-  .ap-text > p.ap-tag{font-size:14px;}
+  .ap-text{padding:0;border-radius:0;}
+  .ap-text h3{font-size:32px;}
+  .ap-app-icon{width:104px;height:104px;border-radius:24px;}
+  .ap-text > p.ap-tag{font-size:15px;}
   /* Panel scales up on mobile — at 180px it was overshadowed by the
      rings/background. Bumped so the Eagle View screenshot reads clearly
      as the hero of this section. Rings grown proportionally so the panel
      still sits inside their outer glow instead of poking out. */
   .ap-visual{min-height:620px;}
-  .ap-ring1{width:300px;height:300px;margin:-150px 0 0 -150px;}
-  .ap-ring2{width:360px;height:360px;margin:-180px 0 0 -180px;}
-  .ap-panel{width:280px;}
+  .ap-ring1{width:330px;height:330px;margin:-165px 0 0 -165px;}
+  .ap-ring2{width:396px;height:396px;margin:-198px 0 0 -198px;}
+  .ap-panel{width:339px;}
 }
 @media (max-width:480px){
   .ap-chip{display:none;}
-  .ap-text{padding:20px 24px 24px;}
-  .ap-text h3{font-size:26px;}
-  .ap-title{font-size:28px;}
-  .ap-app-icon{width:96px;height:96px;border-radius:22px;margin-bottom:20px;}
-  .ap-text > p.ap-tag{font-size:13px;letter-spacing:1.3px;margin-bottom:26px;}
+  .ap-text{padding:0;}
+  .ap-text h3{font-size:28px;}
+  .ap-app-icon{width:92px;height:92px;border-radius:21px;margin-bottom:10px;}
+  .ap-text > p.ap-tag{font-size:14px;letter-spacing:.7px;margin-bottom:13px;}
   .ap-visual{min-height:560px;}
-  .ap-ring1{width:260px;height:260px;margin:-130px 0 0 -130px;}
-  .ap-ring2{width:320px;height:320px;margin:-160px 0 0 -160px;}
-  .ap-panel{width:250px;}
+  .ap-ring1{width:286px;height:286px;margin:-143px 0 0 -143px;}
+  .ap-ring2{width:352px;height:352px;margin:-176px 0 0 -176px;}
+  .ap-panel{width:303px;}
 }
 @media (max-width:360px){
   .ap-visual{min-height:520px;}
-  .ap-ring1{width:230px;height:230px;margin:-115px 0 0 -115px;}
-  .ap-ring2{width:280px;height:280px;margin:-140px 0 0 -140px;}
-  .ap-panel{width:220px;}
+  .ap-ring1{width:253px;height:253px;margin:-126.5px 0 0 -126.5px;}
+  .ap-ring2{width:308px;height:308px;margin:-154px 0 0 -154px;}
+  .ap-panel{width:266px;}
 }
 
 /* ---- static nav logo (company / team / security / faq) ----
@@ -622,18 +793,20 @@ footer a{color:var(--text-muted);opacity:0.9;text-decoration:none;font-size:13px
 footer a:hover{opacity:1;}
 .footer-links{display:flex;flex-wrap:wrap;gap:10px 22px;}
 
-footer.footer-big{padding:56px 0 32px;}
-.footer-big .fcols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px;margin-bottom:40px;}
-.footer-big .fcol h3,.footer-big .fcol h4{font-size:12px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:var(--text-muted);opacity:0.65;margin:0 0 14px;}
-.footer-big .fcol a{display:block;font-size:14px;color:var(--text-muted);opacity:0.9;text-decoration:none;margin-bottom:10px;}
+/* COMPACT (owner, 2026-12-05: "make compact this too"): smaller padding and gaps. Also two fixes: the generic `footer .wrap` flex row shrank the bottom bar to its content (its line stopped part-way), so the big footer's wrap is a plain block; and the 8px flex gap sat between the words "Pearl" and "Fox", so the gap now belongs to the logo image only. */
+footer.footer-big{padding:26px 0 14px;}
+footer.footer-big .wrap{display:block;}
+.footer-big .fcols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:20px;margin-bottom:22px;}
+.footer-big .fcol h3,.footer-big .fcol h4{font-size:12px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:var(--text-muted);opacity:0.65;margin:0 0 10px;}
+.footer-big .fcol a{display:block;font-size:14px;color:var(--text-muted);opacity:0.9;text-decoration:none;margin-bottom:6px;}
 .footer-big .fcol a:hover{opacity:1;color:var(--fox-orange);}
-.footer-big .fbrand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:10px;}
-.footer-big .fbrand img{height:24px;width:auto;}
+.footer-big .fbrand{display:flex;align-items:center;font-weight:800;font-size:16px;margin-bottom:8px;}
+.footer-big .fbrand img{height:24px;width:auto;margin-right:8px;}
 /* Footer wordmark: "Pearl" span uses the light cream tone (not the default
    hero-nav bright white) since the footer already sits on a dark surface. */
 .footer-big .fbrand .pearl{color:var(--pearl-light);}
-.footer-big .ftagline{font-size:13px;color:var(--text-muted);opacity:0.75;max-width:220px;line-height:1.5;}
-.footer-big .fbottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-big .ftagline{font-size:13px;color:var(--text-muted);opacity:0.75;max-width:260px;line-height:1.45;margin:0;}
+.footer-big .fbottom{border-top:1px solid var(--border);padding-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;}
 
 @media (max-width:900px){
   .footer-big .fcols{grid-template-columns:1fr 1fr;}
@@ -650,7 +823,19 @@ footer.footer-big{padding:56px 0 32px;}
   .nav-logo-target-word{width:132px;height:22px;margin-left:-24px;}
   header.hero.hero-scenic{margin-top:-56px;}
   header.pagehead h1{font-size:28px;}
-  .footer-big .fcols{grid-template-columns:1fr;gap:28px;}
+  .footer-big .fcols{grid-template-columns:1fr;gap:20px;}
+}
+
+/* LAST STOP (owner, 2026-12-05: "after the last product the scroll also needs to snap, and that last section should show all the balance on one screen"). .home-end holds about + contact + footer. While the scroll pin is on (wide, tall window; .ap-pin-on is on the wrapper right before it) it is at least one screen tall (window minus the 64px nav): the spare room is split above "What PearlFox does" and below "Get in touch", footer at the bottom, so it fills the screen exactly; home-glide.js snaps to its top. On a wide screen "Get in touch" is one strip (text left, email + button right) so everything fits from 815px window height up. */
+.ap-pin-on + .home-end{display:flex;flex-direction:column;min-height:calc(100vh - 64px);}
+.ap-pin-on + .home-end > section.about{margin-top:auto;}
+.ap-pin-on + .home-end > section.contact{margin-bottom:auto;}
+@media (min-width:901px){
+  .contact-card{max-width:1040px;display:grid;grid-template-columns:1fr auto;column-gap:40px;align-items:center;text-align:left;padding:22px 32px;}
+  .contact-card h2{grid-column:1;margin:0 0 6px;}
+  .contact-card p{grid-column:1;margin:0;}
+  .contact-card .contact-email{grid-column:2;grid-row:1;margin:0 0 12px;justify-self:center;}
+  .contact-card .btn-row{grid-column:2;grid-row:2;}
 }
 
 /* ============================================================
@@ -728,7 +913,7 @@ section.app-preview{
    ============================================================ */
 @media (max-width:420px){
   .wrap{padding:0 16px;}
-  .contact-card{padding:36px 22px;border-radius:16px;}
+  .contact-card{padding:26px 20px;border-radius:16px;}
   .contact-card h2{font-size:22px;}
   .contact-email{font-size:17px;}
   .btn-primary,.btn-secondary{font-size:14px;padding:12px 22px;}
@@ -741,3 +926,23 @@ section.app-preview{
   .nav-logo-target-word{width:118px;height:20px;margin-left:-22px;}
   .hero-tagline h2{font-size:20px;}
 }
+
+
+/* ============================================================
+   PAGE TRANSITIONS (owner, 2026-12-05: "on whichever page I am on, when I click the Team tab the current page slides left and the Team page slides in from the right")
+   Cross-document view transitions (Chrome, Edge, Safari 18.2+; browsers without them just open the page, and team.html has its own slide-in fallback).
+   Every page loads this file, so this one opt-in covers all of them with no change to the page files and no script (shared.js is not touched).
+   - The opt-in below makes the browser take a picture of the page you leave and of the page you arrive on.
+   - The header keeps its own name, so it stays put while the page slides; the big home logo and wordmark (they can be docked in the header)
+     get names too so they stay with the header instead of sliding away with the page.
+   - The swap itself is instant for every link EXCEPT Team: team.html is the only page that gives the pictures a slide (it runs the old one
+     out to the left and the new one in from the right). The new page decides, so no other link changes.
+   ============================================================ */
+@view-transition{navigation:auto;}
+body > nav{view-transition-name:pf-nav;}
+.brand-mark-icon{view-transition-name:pf-logo-icon;}
+.brand-mark-word{view-transition-name:pf-logo-word;}
+::view-transition-old(root){animation:none;opacity:0;}
+::view-transition-new(root){animation:none;opacity:1;}
+/* The browser's own 0.25s fade and size animations would make every other link feel slower (and ignore clicks for that time), so they are 0s. team.html's (root) slide rules are more specific than these (*) ones and still run. */
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s;}

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="refresh-home.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0a0a">
 <title>PearlFox — Makers of Eagle View · Focused Software Studio</title>
@@ -92,8 +93,8 @@
     </a>
     <div class="navlinks">
       <a href="index.html">Home</a>
-      <a href="services.html">Services</a>
       <a href="index.html#products">Products</a>
+      <a href="services.html">Services</a>
       <a href="company.html">Company</a>
       <a href="team.html">Team</a>
       <a href="security.html">Security</a>
@@ -109,7 +110,7 @@
     <div class="hero-fade"></div>
   </div>
   <div class="hero-tagline">
-    <h2><span>Work</span><span class="tagline-dot">.</span><span>Focus</span><span class="tagline-dot">.</span><span>Relax</span></h2>
+    <h2><span>Focus</span><span class="tagline-dot">.</span><span>Work</span><span class="tagline-dot">.</span><span>Relax</span></h2>
   </div>
 </header>
 
@@ -173,14 +174,26 @@
   </div>
 </section>
 
-<section class="app-preview" id="products">
+<div class="ap-pin"><!-- scroll pin wrapper: home-product-picker.js sticks the section while scrolling picks product 1, 2, 3 -->
+<section class="app-preview" id="products" data-product="1">
   <div class="wrap ap-grid">
     <div class="ap-text">
-      <h2 class="ap-title">Product 1</h2>
       <img class="ap-app-icon" src="eagleview-icon.png" alt="" width="256" height="256">
       <h3>Eagle View</h3>
       <p class="ap-tag">Smart Productivity Sidebar</p>
-      <a class="btn-secondary btn-explore" href="https://eagleview.pearlfox.io" target="_blank" rel="noopener noreferrer">Explore &amp; Download →</a>
+      <a class="btn-secondary btn-explore" href="https://eagleview.pearlfox.io" target="_blank" rel="noopener noreferrer">Explore &amp; Download <span class="ap-arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    <!-- Products 2 and 3 (owner, 2026-12-05): name and one line, no icon or button yet. Same grid cell and look as the card above; shown by shared.css only when #products[data-product] matches. -->
+    <div class="ap-text ap-alt" data-for="2">
+      <img class="ap-app-icon" src="eventexpense-icon.png?v=20261205a" alt="" width="256" height="256">
+      <h3>EventX</h3>
+      <p class="ap-tag">Event Expense Management Software</p>
+    </div>
+    <div class="ap-text ap-alt" data-for="3">
+      <img class="ap-app-icon" src="linkx-icon.png?v=20261205a" alt="" width="256" height="256">
+      <h3>LinkX</h3>
+      <p class="ap-tag">Your bookmarks, as your home page.</p>
     </div>
 
     <div class="ap-visual">
@@ -189,27 +202,56 @@
 
       <div class="ap-chip ap-chip1" aria-hidden="true">
         <div class="ap-chip-l">Unread mails</div>
-        <div class="ap-chip-v">15 new today</div>
+        <div class="ap-chip-v">8 new today</div>
         <div class="ap-chip-s">↑ Just synced</div>
       </div>
       <div class="ap-chip ap-chip2" aria-hidden="true">
-        <div class="ap-chip-l">Next meeting</div>
-        <div class="ap-chip-v ap-red">● in 12 min</div>
-        <div class="ap-chip-s">Team standup</div>
+        <div class="ap-chip-l">ServiceNow</div>
+        <div class="ap-chip-v">2 incidents</div>
+        <div class="ap-chip-s">1 high priority</div>
       </div>
       <div class="ap-chip ap-chip3" aria-hidden="true">
-        <div class="ap-chip-l">Checklist</div>
-        <div class="ap-chip-v">1 due today</div>
-        <div class="ap-chip-s">Reply to client</div>
+        <div class="ap-chip-l">Teams</div>
+        <div class="ap-chip-v">9 unread</div>
+        <div class="ap-chip-s">2 mentions</div>
       </div>
 
-      <div class="ap-panel" aria-hidden="true">
-        <img src="app-screenshot.webp" alt="" class="ap-panel-shot" width="416" height="1298">
+      <!-- Line from the "Unread mails" box to the Mails row on the panel; home-chip-line.js draws it (the box floats, so it is redrawn every frame). -->
+      <svg class="ap-link" aria-hidden="true" focusable="false"><path class="ap-link-line"/><circle class="ap-link-ring"/><circle class="ap-link-dot"/></svg>
+
+      <!-- The panel starts tucked behind its right edge with only the toggle showing;
+           the visitor clicks the toggle and it slides out (home-product-reveal.js).
+           Without JS (or with reduced motion) it is simply shown open, as before. -->
+      <div class="ap-panel">
+        <div class="ap-clip">
+          <img src="app-screenshot.webp?v=20261205e" alt="" class="ap-panel-shot" width="444" height="1117">
+          <div class="ap-badges" aria-hidden="true"><span class="ap-badge" style="--y:110">8</span><span class="ap-badge" style="--y:192">3</span><span class="ap-badge" style="--y:273">5</span><span class="ap-badge" style="--y:354">2</span><span class="ap-badge" style="--y:438">7</span><span class="ap-badge" style="--y:520">4</span><span class="ap-badge" style="--y:600">9</span><span class="ap-badge" style="--y:680">6</span></div>
+          <div class="ap-shine" aria-hidden="true"></div>
+        </div>
+        <span class="ap-hint" aria-hidden="true">Click to open</span>
+        <button type="button" class="ap-toggle" aria-expanded="false" aria-label="Open the Eagle View panel"><i class="ap-ripple" aria-hidden="true"></i><i class="ap-ripple" aria-hidden="true"></i><i class="ap-ripple" aria-hidden="true"></i></button>
+        <!-- Product 2 (EventX) shows this picture instead of the empty dark box: a cut-out (transparent) illustration, as tall as the panel and wider than it (home page only, styled in shared.css as .ap-art). -->
+        <img class="ap-art" src="eventx-panel.webp?v=20261205a" alt="A person reviewing expense charts and stacks of cash on a large dashboard" width="854" height="970" decoding="async">
       </div>
     </div>
   </div>
-</section>
 
+  <!-- Product picker (owner, 2026-12-05): 1 is Eagle View; 2 and 3 are empty boxes until the products exist.
+       Hidden until home-product-picker.js has run, so without JS there are no dead buttons. -->
+  <div class="ap-picker" role="tablist" aria-label="Products">
+    <span class="ap-pick-label" aria-hidden="true">Products</span>
+    <span class="ap-pick-track">
+      <span class="ap-pick-glass" aria-hidden="true"></span>
+      <button type="button" role="tab" aria-selected="true" tabindex="0" aria-label="Product 1">1</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-label="Product 2">2</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-label="Product 3">3</button>
+    </span>
+  </div>
+</section>
+</div>
+
+<!-- Last stop of the home scroll (owner, 2026-12-05): what PearlFox does + Get in touch + footer sit in one container that fills exactly one screen (CSS .home-end), and home-glide.js snaps to it after the last product. -->
+<div class="home-end">
 <section class="about">
   <div class="wrap">
     <h2>What PearlFox does</h2>
@@ -283,11 +325,16 @@
     </div>
   </div>
 </footer>
+</div>
 
+<script src="home-logo-float.js"></script><!-- BEFORE shared.js on purpose: its resize/load listeners must run first (see the file) -->
 <script src="shared.js"></script>
 <script src="home-glide.js"></script>
 <script src="home-capsules.js"></script>
 <script src="home-product-reveal.js"></script>
+<script src="home-product-picker.js"></script>
+<script src="home-badge-shake.js"></script>
+<script src="home-chip-line.js"></script>
 <script src="home-logo-hover.js"></script>
 </body>
 </html>

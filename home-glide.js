@@ -2,9 +2,10 @@
 // (the hero), section 2 (#company) and section 3 (#products). A scroll away
 // from one glides to the next one in that direction (a flick or a long
 // scroll, by wheel, touch or keyboard):
-//   - DOWN: hero -> top of section 2 -> top of section 3, then normal scroll
-//   - UP: from the top of section 3 or anywhere above it -> top of section 2
-//     -> hero. Deeper inside section 3 (and below) scrolling stays normal.
+//   - DOWN: hero -> top of section 2 -> top of section 3 (-> product 2 -> product 3 when the
+//     section 3 scroll pin is on, then the last screen with what PearlFox does + Get in touch + footer), then normal scroll
+//   - UP: from product 3 / product 2 / the top of section 3 (or anywhere above) one place at a
+//     time -> section 2 -> hero. Below the last place scrolling stays normal.
 //
 // Kept in its own file ON PURPOSE. shared.js holds the scroll-driven logo
 // handoff (the Heart in CLAUDE.md) and must not be edited for this. This file
@@ -43,8 +44,38 @@
     return Math.round(el.getBoundingClientRect().top + window.scrollY - navHeight());
   };
 
-  // The three resting places, top to bottom: hero, section 2, section 3.
-  var stops = function () { return [0, topOf(section), topOf(products)]; };
+  // Section 3 may sit inside the scroll-pin wrapper .ap-pin (home-product-picker.js). While it is
+  // pinned the section itself is stuck at the nav line, so its live position says nothing; the
+  // wrapper never sticks and starts exactly where the section naturally starts. (Without this, a
+  // scroll up inside the pin would glide away to section 2 instead of scrolling back through 3, 2, 1.)
+  var products3 = (products.closest && products.closest('.ap-pin')) || products;
+
+  // While the scroll pin is on (home-product-picker.js sets .ap-pin-on and --ap-run / --ap-pin-top
+  // on the wrapper), products 2 and 3 are two more resting places inside section 3: the middle of
+  // their thirds of the runway, the same spots the picker's numbers scroll to. So one flick takes
+  // you from product 1 to 2, and the next one from 2 to 3, exactly like hero -> section 2 -> section 3
+  // (owner, 2026-12-05). No pin (phone, short window, reduced motion) = no extra places.
+  var pinStops = function () {
+    if (products3 === products || !products3.classList.contains('ap-pin-on')) return [];
+    var run = parseFloat(products3.style.getPropertyValue('--ap-run'));
+    var pinTop = parseFloat(products3.style.getPropertyValue('--ap-pin-top'));
+    if (!(run > 0) || isNaN(pinTop)) return [];
+    var start = products3.getBoundingClientRect().top + window.scrollY - pinTop;   // scroll position where the pin starts
+    return [Math.round(start + run / 2), Math.round(start + run * 5 / 6)];
+  };
+
+  // The last stop (owner, 2026-12-05): after product 3 the next flick lands on .home-end (what PearlFox does,
+  // Get in touch, footer), which CSS makes one screen tall while the pin is on. It never goes past the end of
+  // the page. Only with the pin on: on a phone section 3 is long and has to scroll normally.
+  var endStop = function () {
+    var end = document.querySelector('.home-end');
+    if (!end || products3 === products || !products3.classList.contains('ap-pin-on')) return [];
+    var last = document.documentElement.scrollHeight - window.innerHeight;
+    return [Math.max(0, Math.min(topOf(end), last))];
+  };
+
+  // The resting places, top to bottom: hero, section 2, section 3 (= product 1), products 2 and 3, then the end, when pinned.
+  var stops = function () { return [0, topOf(section), topOf(products3)].concat(pinStops(), endStop()); };
 
   // Where to glide for a scroll in this direction (1 = down, -1 = up), or null
   // when the scroll should stay normal (below the top of section 3 going down,
