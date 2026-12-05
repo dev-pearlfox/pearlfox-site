@@ -221,3 +221,6 @@ How: markup `ul.bm-caps-list` inside `.bm-caps` inside `#company` (index.html; t
 - Share tags: every page in sitemap.xml carries the same og: and twitter: block (security.html is the model). When adding a public page, copy it and change title, description, url.
 
 - Security contact file: .well-known/security.txt expires 2027-12-05. Renew the date each year. Keep its Contact in sync with trust.html.
+
+- Accessibility rules for new pages: wrap content in a main element (id=main) between the nav and the footer; give every scrollable .tbl-wrap tabindex=0, role=region and an aria-label; headings go h1 then h2 (no skipped level). Check with axe-core (it is in the npx cache) before shipping.
+- NEVER stash, hard-reset or discard changes in this repo: another session keeps uncommitted work in this folder.
