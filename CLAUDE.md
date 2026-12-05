@@ -213,3 +213,7 @@ How: markup `ul.bm-caps-list` inside `.bm-caps` inside `#company` (index.html; t
 - New page `it-admin.html` (marketing item I, see `Docs/01 AI Related/MARKETING.md`). NOT in the header menu on purpose (menu stays 8 items); linked from footers (security, services, itself) and buttons on Security and Services. In `sitemap.xml`.
 - Content is Microsoft 365 only. No Mac, no Gmail until the owner says so. Every claim was checked in the Eagle View code on 2026-12-05; re-check before changing (permissions, hosts, Supabase project, Resend).
 - `shared.css`: `.footer-links` now wraps (`flex-wrap:wrap; gap:10px 22px`) so footers no longer scroll sideways on phones. No change to shared.js or the Heart.
+
+## Trust Center page (added 2026-12-05)
+- New `trust.html` plus shared `doc-pages.css` (styles moved out of `it-admin.html`). Not in the header menu (stays 8 items); footers of security, services, it-admin and itself; sitemap updated.
+- Every claim was checked on 2026-12-05: both sites are on GitHub Pages and installers on GitHub Releases; no analytics scripts on the public pages; Google Fonts is loaded on the home and Team pages and jsDelivr on the Eagle View privacy page (both listed in the table); Supabase Tokyo and Resend from the app code. If a third-party script or font is added or removed, UPDATE THE TABLE in `trust.html`.
