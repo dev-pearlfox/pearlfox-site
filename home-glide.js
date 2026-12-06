@@ -32,6 +32,29 @@
   var hardUntil = 0;         // absolute end of the lock (safety)
   var calmUntil = 0;         // the lock holds until this time, pushed back by every swallowed event
   var touchStartY = null;
+  // A NEW swipe pushing in while the old one is still coasting (owner, 2026-12-06, Windows touchpad: "I scroll 5 times and
+  // only then does it react once"). A touchpad keeps sending wheel events for a second or more after the finger lifts, and
+  // every one swallowed above pushes the lock back, so a second swipe that starts inside that tail was swallowed too, and
+  // so on until the 4.5 s safety. The tail only ever FADES, so the average size of its newest events is never bigger than the
+  // average of the ones just before; a deliberate swipe ramps up, and soon is. (AVERAGES, not single events: a real tail is
+  // jittery, and one big event in it must not look like a new swipe: tested with +-50% noise.) An event that turns the other way
+  // counts too. Either is let through as a new gesture, once the page has settled from the last glide. One flick is still one
+  // glide: its own tail never grows.
+  var NEW_SWIPE_MIN_PX = 12;    // smaller events are never taken for a new swipe (tail noise)
+  var NEW_SWIPE_RATIO = 2;      // newest events must average this many times the ones before them
+  var NEWEST_MS = 70, RECENT_MS = 220, MIN_EVENTS = 3;   // 'newest' = the last NEWEST_MS; 'before' = the rest of RECENT_MS; each needs MIN_EVENTS
+  var SETTLE_MS = 250;          // after a glide arrives: the swipe that started it has finished ramping up by now
+  var arrivedAt = 0;            // when the last glide arrived
+  var recentWheel = [];         // {t, d}: the last few wheel events, whatever happened to them
+  var lastSign = 0;
+  // THE TAIL THAT GOES QUIET (owner, 2026-12-06, Windows: "from section 2 it reaches section 3 / product 1 and goes straight on to
+  // product 2"). A touchpad tail can pause for longer than the lock holds, then trickle on. That trickle used to count as a brand
+  // new scroll and glided on one more place. A genuinely new scroll is as strong as the swipe before it (or ramps up, see above); a
+  // tail is far weaker. So for a while after arriving, a weak event that is not a ramp-up is the old swipe's tail: swallowed.
+  var TAIL_GUARD_MS = 2000;     // after a glide arrives, weak events are taken for the tail this long
+  var TAIL_WEAK_RATIO = 0.5;    // 'weak' = under this fraction of the strongest event of the swipe just before
+  var SWIPE_GAP_MS = 1500;      // events further apart than this are different swipes (the 'strongest' starts again)
+  var peakPx = 0, lastPx = 0, lastWheelAt = 0;
   var gestureTaken = false;   // this swipe already started a glide: swallow the rest of it
 
   var navHeight = function () {
@@ -87,7 +110,15 @@
       for (var i = 0; i < all.length; i++) if (all[i] > y + 4) return all[i];
       return null;
     }
-    if (y > all[all.length - 1] + 4) return null;
+    var lastStop = all[all.length - 1];
+    if (y > lastStop + 4) {
+      // Below the last place. With the pin on, the last screen can be a little TALLER than a short window (owner, 2026-12-06,
+      // Windows laptop: the first scrolls up from the very bottom only crept through it, nothing moved: dead scrolls). A scroll up
+      // from there glides: straight to the place above when the extra bit is small, or to the top of the last screen when it is
+      // big (more than 40% of the window), so nothing is skipped unseen. Without the pin (phones) scrolling stays normal.
+      if (!endStop().length) return null;
+      return y - lastStop <= window.innerHeight * 0.4 ? all[all.length - 2] : lastStop;
+    }
     for (var j = all.length - 1; j >= 0; j--) if (all[j] < y - 2) return all[j];
     return null;
   };
@@ -127,6 +158,7 @@
       jump(done ? target : from + (target - from) * easeAt((now - started) / duration));
       if (done) {
         gliding = false;
+        arrivedAt = now;
         calmUntil = Math.max(calmUntil, now + COOLDOWN_MS);
         return;
       }
@@ -158,6 +190,26 @@
     return true;
   };
 
+  // Is this wheel event the start of a new swipe (see NEW_SWIPE_* above)? Called for EVERY wheel event so the history is complete.
+  var startsNewSwipe = function (e) {
+    var now = performance.now();
+    var d = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+    var sign = e.deltaY > 0 ? 1 : -1;
+    var turned = lastSign !== 0 && sign !== lastSign;
+    if (now - lastWheelAt > SWIPE_GAP_MS) peakPx = 0;
+    peakPx = Math.max(peakPx, d); lastPx = d; lastWheelAt = now;
+    recentWheel = recentWheel.filter(function (r) { return now - r.t <= RECENT_MS; });
+    recentWheel.push({ t: now, d: d });
+    lastSign = sign;
+    if (gliding || now < arrivedAt + SETTLE_MS || d < NEW_SWIPE_MIN_PX) return false;
+    if (turned) return true;
+    var newest = [], before = [];
+    recentWheel.forEach(function (r) { (now - r.t <= NEWEST_MS ? newest : before).push(r.d); });
+    if (newest.length < MIN_EVENTS || before.length < MIN_EVENTS) return false;
+    var mean = function (a) { return a.reduce(function (sum, x) { return sum + x; }, 0) / a.length; };
+    return mean(newest) > mean(before) * NEW_SWIPE_RATIO && mean(newest) >= NEW_SWIPE_MIN_PX;
+  };
+
   var typing = function () {
     var el = document.activeElement;
     if (!el) return false;
@@ -165,8 +217,20 @@
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
   };
 
+  var isTail = function () {
+    return !gliding && performance.now() < arrivedAt + TAIL_GUARD_MS && lastPx < peakPx * TAIL_WEAK_RATIO;
+  };
+
   window.addEventListener('wheel', function (e) {
     if (e.ctrlKey || e.deltaY === 0) return;                  // pinch zoom / sideways
+    var fresh = startsNewSwipe(e);
+    if (fresh && locked()) { calmUntil = 0; hardUntil = 0; }  // the old swipe's tail must not swallow a new one
+    if (!fresh && !locked() && isTail()) {                    // a quiet gap let the lock go, but this is still the old tail
+      e.preventDefault();
+      calmUntil = performance.now() + QUIET_MS;
+      hardUntil = Math.max(hardUntil, calmUntil);
+      return;
+    }
     handle(e, e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
 
