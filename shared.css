@@ -660,12 +660,16 @@ section.app-preview::before{
 .ap-pin-on > section.app-preview{position:sticky;top:var(--ap-pin-top,64px);}
 .ap-pin-on::after{content:'';display:block;height:var(--ap-run,0px);}
 @keyframes apSwapIn{from{opacity:0;translate:calc(var(--ap-slide) * -1) 0;}}
-#products[data-product="1"].ap-swapped .ap-text > *,
+#products[data-product="1"].ap-swapped .ap-text:not(.ap-alt) > *,
 #products[data-product="1"].ap-swapped .ap-panel > .ap-clip{animation:apSwapIn var(--ap-slide-t) backwards;}
+/* Coming back to product 1 (owner, 2026-12-05: "inconsistency on the product 1 and product 2 switching ... smooth and consistent"). Going 1 to 2 the text, the panel, the three boxes and the toggle all leave together; coming back, the text and the panel slid in over .8s (apSwapIn) but the boxes returned one after another (their opening delays of .1 to 1.2s) and the toggle popped in at once. While home-product-picker.js has .ap-returning on (about as long as the slide), the boxes and the toggle use the same time and curve as the rest, with no delay. The class is only on during the return, so the one-after-another opening of the boxes when the panel is first opened is untouched. */
+#products.ap-returning .ap-chip{transition:opacity .4s ease .1s,translate var(--ap-slide-t),filter .4s ease .1s;}
+#products.ap-returning .ap-panel > .ap-toggle{transition:opacity .4s ease .1s,translate var(--ap-slide-t),visibility 0s;}
+@media (prefers-reduced-motion:reduce){#products.ap-returning .ap-chip,#products.ap-returning .ap-panel > .ap-toggle{transition:none;}}
 @media (prefers-reduced-motion:reduce){
   .ap-pick-glass,.ap-pick-track.to-left .ap-pick-glass,.ap-panel::before{transition:none;}
   #products:not([data-product="1"]) .ap-text > *,#products:not([data-product="1"]) .ap-panel > *,#products:not([data-product="1"]) .ap-chip{transition:none;}
-  #products[data-product="1"].ap-swapped .ap-text > *,#products[data-product="1"].ap-swapped .ap-panel > .ap-clip{animation:none;}
+  #products[data-product="1"].ap-swapped .ap-text:not(.ap-alt) > *,#products[data-product="1"].ap-swapped .ap-panel > .ap-clip{animation:none;}
 }
 /* EventX panel picture (owner, 2026-12-05: "keep this image on the EventX product panel ... change the panel width and keep this image according to our panel height"). On product 2 the picture takes the place of the dark box: it is as tall as the panel (height:100%) and as wide as its own shape needs (854:970), centred on the panel (left:50% plus translateX(-50%); the separate `translate` is left free for the slide), so it is wider than the 230px panel. object-fit:contain keeps its shape if --ap-art-max (a width limit set below for narrow screens) has to squeeze it, so it never leaves the screen. It slides with the same distance and timing as the other product content (parked right while still to come, left once passed). Product 3 keeps the dark box. */
 .ap-panel > .ap-art{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:100%;width:auto;max-width:var(--ap-art-max,calc(100vw - 32px));object-fit:contain;pointer-events:none;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45));opacity:0;visibility:hidden;translate:var(--ap-slide) 0;transition:opacity .3s ease,translate var(--ap-slide-t),visibility 0s linear .3s;}

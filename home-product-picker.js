@@ -91,6 +91,16 @@
     );
   }
 
+  /* Coming back to product 1: the boxes and the toggle must slide in with the text and the panel, not after them (see .ap-returning in shared.css). */
+  var returningTimer = 0;
+  function markReturning(prev, i) {
+    window.clearTimeout(returningTimer);
+    if (i !== 0 || prev === 0 || reduceMotion.matches) { section.classList.remove('ap-returning'); return; }
+    var t = parseFloat(getComputedStyle(section).getPropertyValue('--ap-slide-t')) || 0.5;
+    section.classList.add('ap-returning');
+    returningTimer = window.setTimeout(function () { section.classList.remove('ap-returning'); }, t * 1000 + 200);
+  }
+
   function select(i) {
     if (i === current) return;
     var prev = current;
@@ -101,6 +111,7 @@
       tab.setAttribute('aria-selected', n === i ? 'true' : 'false');
       tab.tabIndex = n === i ? 0 : -1;
     });
+    markReturning(prev, i);   // before the switch: transitions take their timing from the styles in force when the switch happens
     section.dataset.product = String(i + 1);
     section.classList.add('ap-swapped'); // from now on the content fades back in (not on first load)
     place(i);
@@ -169,22 +180,29 @@
     if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
   }, { passive: true });
 
-  /* A click or key: select at once, then (when pinned) take the page to the middle of that number's third. */
+  /* A click or key: select at once, then (when pinned) take the page to the middle of that number's third.
+     The last click always wins: a page scroll still on its way to an earlier click is redirected even when the page is
+     already inside this number's third (before, that click did nothing, the old scroll carried on, and the page ended on the
+     OLD number). The lock that stops the scroll position from picking a product is only let go when the scroll has really
+     arrived (an interrupted scroll can fire scrollend too early) or after 1.5 s. */
+  var lockTarget = 0;
+  function release(force) {
+    if (force !== true && Math.abs(window.scrollY - lockTarget) > 3) return;   // not there yet: keep the lock
+    window.clearTimeout(lockTimer);
+    window.removeEventListener('scrollend', release);
+    locked = false;
+    onScroll();
+  }
   function choose(i) {
     select(i);
-    if (!pinOn || i === bandFor()) return;
-    var top = Math.round(window.scrollY + wrap.getBoundingClientRect().top - pinTop + runway * (i + 0.5) / 3);
+    if (!pinOn || (!locked && i === bandFor())) return;
+    lockTarget = Math.round(window.scrollY + wrap.getBoundingClientRect().top - pinTop + runway * (i + 0.5) / 3);
     locked = true;
     window.clearTimeout(lockTimer);
-    function release() {
-      window.clearTimeout(lockTimer);
-      window.removeEventListener('scrollend', release);
-      locked = false;
-      onScroll();
-    }
+    window.removeEventListener('scrollend', release);
     window.addEventListener('scrollend', release);
-    lockTimer = window.setTimeout(release, 1500);   // for browsers without the scrollend event
-    window.scrollTo({ top: top, behavior: 'smooth' });
+    lockTimer = window.setTimeout(function () { release(true); }, 1500);   // for browsers without the scrollend event, or a scroll that never arrives
+    window.scrollTo({ top: lockTarget, behavior: 'smooth' });
   }
 
   tabs.forEach(function (tab, i) {
