@@ -1,8 +1,8 @@
 /* Home page, section 3: the "Product 1 2 3" capsule (owner, 2026-12-05).
- * - Picking a number sets #products[data-product]; shared.css shows Eagle View for 1 and
- *   two empty boxes for 2 and 3.
+ * - Picking a number sets #products[data-product]; shared.css shows Eagle View for 1, a
+ *   picture for 2 and the LinkX board for 3.
  * - Between products the content slides sideways (left when going forward, right when going back; CSS in
- *   shared.css; 2 <-> 3 is slideBox() below).
+ *   shared.css; the LinkX board of product 3 slides the same way, see home-linkx-board.css).
  * - The glass blob under the numbers moves between them with a stretch (leading edge first,
  *   trailing edge a little later, set in CSS) and a squash (the animate() call below).
  * - Click, tap, ArrowLeft/Right/Up/Down, Home and End all work (tablist pattern).
@@ -78,19 +78,6 @@
     );
   }
 
-  /* 2 to 3: product 3 is the empty dark box and product 2 shows a picture, so the box is slid in from the
-     right (forward). Everything else, 1 <-> 2/3 and 3 to 2, is done in CSS. */
-  function slideBox(back) {
-    if (reduceMotion.matches || !panel.animate) return;
-    var slide = getComputedStyle(section).getPropertyValue('--ap-slide').trim() || '70px';
-    var from = back ? 'calc(' + slide + ' * -1)' : slide;
-    var slideT = getComputedStyle(section).getPropertyValue('--ap-slide-t').trim();   // e.g. '.8s cubic-bezier(...)': the same time and easing the CSS uses
-    panel.animate(
-      [{ translate: from + ' 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
-      { duration: (parseFloat(slideT) || 0.5) * 1000, easing: slideT.slice(slideT.indexOf(' ') + 1) || 'ease', pseudoElement: '::before' }
-    );
-  }
-
   /* Coming back to product 1: the boxes and the toggle must slide in with the text and the panel, not after them (see .ap-returning in shared.css). */
   var returningTimer = 0;
   function markReturning(prev, i) {
@@ -104,7 +91,6 @@
   function select(i) {
     if (i === current) return;
     var prev = current;
-    var between = prev > 0 && i > 0;
     track.classList.toggle('to-left', i < current);
     current = i;
     tabs.forEach(function (tab, n) {
@@ -117,7 +103,6 @@
     place(i);
     squash();
     flex(i < prev);
-    if (between && i === 2) slideBox(i < prev);   // only when the dark box is arriving (product 3); going 3 to 2 it just fades, so no black panel slides over the EventX picture
   }
 
   /* ---- scroll pin ---- */

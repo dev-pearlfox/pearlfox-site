@@ -1,0 +1,154 @@
+/* EventX board animation (home page, product 2): a dark glass dashboard in the EventX icon's colours (indigo, violet, gold).
+   Everything is scoped under .ex-frame / prefixed ex- so nothing leaks to the rest of the site. */
+.ex-frame,.ex-frame *{box-sizing:border-box;margin:0}
+
+/* ---------- Frame: the window that holds the board ---------- */
+.ex-frame{--violet:#aa55ff;--gold:#fdb713;--amber:#f89900;--mint:#7ff0dd;--rose:#ff7aa8;--muted:rgba(255,255,255,.62);
+  position:relative;width:100%;aspect-ratio:768/781;border-radius:28px;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 90% at 20% 0%,#2b1a4f 0%,#1c1238 50%,#100a22 100%);   /* deep, muted plum: the colour comes from the soft glows, not the base */
+  font-family:Inter,"SF Pro Display",-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-shadow:0 0 0 1px rgba(253,183,19,.26),0 30px 80px rgba(170,85,255,.10),0 20px 60px rgba(0,0,0,.6)}
+.ex-aurora i{position:absolute;width:var(--w,62%);height:var(--h,52%);border-radius:50%;background:var(--c);filter:blur(80px);opacity:var(--o,.55);
+  left:var(--x);top:var(--y);translate:-50% -50%;animation:ex-drift var(--t) ease-in-out infinite alternate}
+@keyframes ex-drift{to{transform:translate(var(--dx),var(--dy))}}
+
+/* ---------- The board (designed at 768x781, scaled to the frame by JS) ---------- */
+.ex-stage{position:absolute;left:0;top:0;width:768px;height:781px;transform-origin:0 0;
+  display:flex;flex-direction:column;gap:12px;padding:24px;
+  transform:scale(var(--s,1)) var(--cam,translate(0px,0px) scale(1));        /* --cam is the camera: set by JS during the tour */
+  transition:opacity .5s ease,transform var(--cam-ms,0ms) cubic-bezier(.65,0,.35,1)}
+.ex-stage.ex-out{opacity:0}
+
+/* ---------- The shine: one soft light sweep across the whole board, once the camera is back home (JS adds .go) ---------- */
+.ex-shine{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:0}
+.ex-shine::before{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:42%;mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.30) 50%,rgba(255,255,255,.05) 70%,transparent 100%);
+  transform:translateX(-130%) skewX(-18deg)}
+.ex-shine.go{opacity:1}
+.ex-shine.go::before{animation:ex-shine 1.2s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes ex-shine{to{transform:translateX(340%) skewX(-18deg)}}
+.ex-split{display:flex;gap:12px;flex:none}
+
+.ex-card{position:relative;overflow:hidden;padding:14px 16px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.17);
+  box-shadow:0 10px 30px rgba(10,0,40,.35)}
+.ex-ct{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.74)}
+.ex-ct small{font-size:11px;font-weight:500;color:var(--muted)}
+.ex-key{display:flex;gap:10px;font-size:11px;font-weight:500;color:var(--muted)}
+.ex-key i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;background:rgba(255,255,255,.3)}
+.ex-key i.a{background:var(--violet)}
+
+/* header */
+.ex-head{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:4px;flex:none}
+.ex-logo{width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.ex-ht{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ex-ht b{font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.ex-ht span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.ex-live{margin-left:auto;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;
+  background:rgba(253,183,19,.14);border:1px solid rgba(253,183,19,.35);color:var(--gold)}
+.ex-live i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:ex-pulse 1.6s ease-in-out infinite}
+@keyframes ex-pulse{50%{opacity:.35;transform:scale(.7)}}
+
+/* KPI cards */
+.ex-kpi{flex:1;height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.ex-lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.ex-num{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ex-kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+.ex-kpi.gold .ex-num{color:var(--gold)}
+.ex-kpi.mint .ex-num{color:var(--mint)}
+
+/* donut */
+.ex-donutcard{flex:0 0 300px;height:250px}
+.ex-donut{display:flex;align-items:center;gap:14px;height:calc(100% - 22px)}
+.ex-donut svg{width:124px;height:124px;flex:none;overflow:visible}
+.ex-ring{fill:none;stroke:rgba(255,255,255,.08);stroke-width:15}
+.ex-arc{fill:none;stroke-width:15;transform-origin:60px 60px;transform:rotate(var(--rot,-90deg));stroke-dasharray:var(--len,0) 100;
+  transition:stroke-dasharray .7s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1)}
+.ex-dtext{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle;font-variant-numeric:tabular-nums}
+.ex-dsub{fill:rgba(255,255,255,.6);font-size:9.5px;font-weight:500;text-anchor:middle}
+.ex-legend{flex:1;display:flex;flex-direction:column;gap:9px}
+.ex-lg{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}
+.ex-lg i{width:9px;height:9px;border-radius:3px;flex:none}
+.ex-lg b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* budget vs actual bars */
+.ex-barcard{flex:1;height:250px}
+.ex-chart{position:relative;height:152px;margin-top:14px;display:flex;border-bottom:1px solid rgba(255,255,255,.2);
+  background:repeating-linear-gradient(to top,transparent 0 37px,rgba(255,255,255,.07) 37px 38px)}
+.ex-g{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:4px}
+.ex-bar{position:relative;width:22px;height:var(--h);border-radius:6px 6px 0 0;background:rgba(255,255,255,.22);transition:height .7s cubic-bezier(.3,.9,.3,1)}
+.ex-bar.a{background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#250167))}
+.ex-bar em{position:absolute;left:50%;top:-17px;translate:-50% 0;font-style:normal;font-size:10px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap}
+.ex-xl{display:flex;margin-top:6px}
+.ex-xl span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+
+/* recent expenses */
+.ex-listcard{flex:0 0 436px;height:295px}
+.ex-rows{height:230px;overflow:hidden;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ex-row{flex:none;height:40px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 10px;overflow:hidden;
+  background:rgba(255,255,255,.07)}
+.ex-row.ex-new{height:0;margin-top:-6px;opacity:0;transition:height .45s cubic-bezier(.3,.9,.3,1),margin .45s cubic-bezier(.3,.9,.3,1),opacity .35s .1s}
+.ex-row.ex-new.show{height:40px;margin-top:0;opacity:1}
+.ex-row.flash{animation:ex-flash 1.6s ease-out}
+@keyframes ex-flash{0%{background:rgba(253,183,19,.35)}100%{background:rgba(255,255,255,.07)}}
+.ex-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--c)}
+.ex-ic svg{width:15px;height:15px}
+.ex-rn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ex-rn b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-rn span{font-size:11px;color:var(--muted)}
+.ex-amt{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;width:64px;text-align:right}
+.ex-chip{width:78px;height:22px;border-radius:99px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:background .3s,color .3s}
+.ex-chip.ok{background:rgba(127,240,221,.16);color:var(--mint)}
+.ex-chip.pending{background:rgba(253,183,19,.16);color:var(--gold)}
+.ex-chip.scan{background:rgba(170,85,255,.3);color:#ecd9ff}
+.ex-chip.scan::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:ex-pulse .8s ease-in-out infinite}
+
+/* trend + approvals */
+.ex-side{flex:1;display:flex;flex-direction:column;gap:12px}
+.ex-trend{height:150px}
+.ex-trend svg{display:block;width:100%;height:92px;margin-top:8px;overflow:visible}
+.ex-line{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ex-budget{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:4 4}
+.ex-dot{fill:var(--gold)}
+.ex-ping{fill:none;stroke:var(--gold);stroke-width:1.5;opacity:0;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
+.ex-ping.go{animation:ex-ping 1.1s ease-out}
+@keyframes ex-ping{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(4)}}
+.ex-appr{height:133px}
+.ex-ar{display:grid;grid-template-columns:58px 1fr 24px;align-items:center;gap:8px;margin-top:11px;font-size:12px;font-weight:500}
+.ex-ar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ex-track{height:7px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.ex-track i{display:block;height:100%;width:var(--w);border-radius:9px;background:var(--c);transition:width .7s cubic-bezier(.3,.9,.3,1)}
+
+/* ---------- Build-in: armed by JS only (.ex-js), so reduced-motion visitors see the finished board ---------- */
+.ex-js .ex-anim{opacity:0;transform:translateY(16px) scale(.97);transition:opacity .4s ease,transform .4s ease}
+.ex-js .ex-drop{transform:translateY(-16px)}
+.ex-js .ex-row.ex-anim{transform:translateX(-18px)}
+.ex-js .ex-in .ex-anim{opacity:1;transform:none;transition:opacity .5s ease,transform .65s cubic-bezier(.2,.9,.3,1.2);transition-delay:calc(var(--d) * 1ms)}
+.ex-js .ex-arc{stroke-dasharray:0 100}
+.ex-js .ex-in .ex-arc{stroke-dasharray:var(--len) 100;transition-delay:calc(var(--d) * 1ms)}
+.ex-js .ex-bar{height:0}
+.ex-js .ex-in .ex-bar{height:var(--h);transition-delay:calc(var(--d) * 1ms)}
+.ex-js .ex-track i{width:0}
+.ex-js .ex-in .ex-track i{width:var(--w);transition-delay:calc(var(--d) * 1ms)}
+.ex-js .ex-lineclip{clip-path:inset(0 100% 0 0);transition:clip-path 1s cubic-bezier(.4,0,.2,1)}
+.ex-js .ex-in .ex-lineclip{clip-path:inset(0 -4px 0 0);transition-delay:calc(var(--d) * 1ms)}
+.ex-settled .ex-arc,.ex-settled .ex-bar,.ex-settled .ex-track i{transition-delay:0s!important}  /* later updates (the live expense) react at once */
+svg.ex-i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@media (prefers-reduced-motion:reduce){.ex-aurora i,.ex-live i,.ex-chip.scan::before,.ex-ping.go,.ex-shine::before{animation:none}.ex-shine{display:none}}
+
+/* ---------- Product 2 slot (section 3, home page) ----------
+   The board replaces the empty dark box (and the old EventX picture). It sits in the panel's place, centred on it,
+   and slides with the same distance and timing as the rest of the product content: parked right while it is still to
+   come (product 1), left once passed (product 3). Rules carry #products[data-product] so they beat shared.css's
+   "hide everything in the panel" rule. Same width as the LinkX board. */
+.ap-panel > .ap-ex{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;width:min(560px,var(--ap-art-max,calc(100vw - 32px)));
+  opacity:0;visibility:hidden;translate:var(--ap-slide) 0;pointer-events:none;
+  transition:opacity .3s ease,translate var(--ap-slide-t),visibility 0s linear .3s}
+#products[data-product="2"] .ap-panel > .ap-ex{opacity:1;visibility:visible;translate:0 0;
+  transition:opacity .4s ease .1s,translate var(--ap-slide-t),visibility 0s}
+#products[data-product="2"] .ap-panel::before{opacity:0}
+/* 901-1099px: the column sits close to the right edge, so limit the width to what fits: twice the room from the panel's centre to the right edge, less 16px (the room grows about 0.383px per px of screen width, measured) */
+@media (min-width:901px) and (max-width:1099px){.ap-panel > .ap-ex{--ap-art-max:calc(76.6vw - 312px)}}
+@media (prefers-reduced-motion:reduce){.ap-panel > .ap-ex,#products[data-product="2"] .ap-panel > .ap-ex{transition:none}}
