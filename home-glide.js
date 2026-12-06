@@ -92,22 +92,47 @@
     return null;
   };
 
+  // The glide is scrolled by THIS file, one step per frame, not by the browser's own smooth scroll
+  // (owner, 2026-12-06: the flying logo was not smooth enough from section 2 to 3). The browser's
+  // smooth scroll runs on a separate thread, so the page was painted at a scroll position a frame
+  // or more AHEAD of the one the logo code (shared.js, scroll-driven) had just read: the logo was
+  // drawn off its path by tens of pixels, a different amount every frame. Here the scroll position
+  // is set inside the frame, before shared.js reads it, so both always use the same value.
+  // The timing copies the browser's own glide (measured, so the speed you approved is unchanged):
+  // cubic-bezier(0.37, 0.08, 0.01, 0.955), 260 ms + 0.225 ms per px (553 px = 384 ms, 1000 px = 485 ms).
+  var EASE = { x1: 0.37, y1: 0.08, x2: 0.01, y2: 0.955 };
+  var GLIDE_BASE_MS = 260, GLIDE_MS_PER_PX = 0.225;
+  var easeAt = function (x) {
+    var lo = 0, hi = 1, t = 0.5, i;
+    for (i = 0; i < 24; i++) {
+      t = (lo + hi) / 2;
+      var bx = 3 * (1 - t) * (1 - t) * t * EASE.x1 + 3 * (1 - t) * t * t * EASE.x2 + t * t * t;
+      if (bx < x) lo = t; else hi = t;
+    }
+    return 3 * (1 - t) * (1 - t) * t * EASE.y1 + 3 * (1 - t) * t * t * EASE.y2 + t * t * t;
+  };
+
   var glideTo = function (target) {
     var started = performance.now();
+    var from = window.scrollY;
+    var duration = Math.min(MAX_GLIDE_MS, GLIDE_BASE_MS + GLIDE_MS_PER_PX * Math.abs(target - from));
     gliding = true;
     hardUntil = started + MAX_LOCK_MS;
     calmUntil = started + QUIET_MS;
-    window.scrollTo({ top: target, behavior: 'smooth' });
-    var watch = function () {
+    // 'instant': the page has CSS scroll-behavior:smooth, which would smooth every step again.
+    var jump = function (y) { window.scrollTo({ top: y, behavior: 'instant' }); };
+    var step = function () {
       var now = performance.now();
-      if (Math.abs(window.scrollY - target) <= 2 || now >= started + MAX_GLIDE_MS) {
+      var done = (now - started) >= duration;
+      jump(done ? target : from + (target - from) * easeAt((now - started) / duration));
+      if (done) {
         gliding = false;
         calmUntil = Math.max(calmUntil, now + COOLDOWN_MS);
         return;
       }
-      requestAnimationFrame(watch);
+      requestAnimationFrame(step);
     };
-    requestAnimationFrame(watch);
+    requestAnimationFrame(step);
   };
 
   // Locked while gliding, and afterwards until the input has gone quiet. A
