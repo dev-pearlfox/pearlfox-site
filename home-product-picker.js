@@ -137,12 +137,24 @@
      EDGE_GAP from the bottom. Returns null when the panel or the card would then slide under the nav,
      even at the top of its float
      (the window is too short to show everything at once, so there is no pin). Measured, not guessed. */
+  /* Short windows (owner, 2026-12-06): below 810px tall shared.css shrinks the grid and the capsule with `zoom`, and
+     offsetTop / offsetHeight then report the UNZOOMED size (picker bottom 796 when it is drawn at 619), so the pin
+     wrongly found "no room" and switched itself off: on a 125% Windows laptop the scroll skipped products 2 and 3.
+     The zoom is the ratio of the grid's drawn height to its layout height (1 when there is no zoom, and also 1 in a
+     browser that already reports zoomed offsets), and every offset is multiplied by it. */
+  function zoomOfGrid() {
+    var grid = section.querySelector('.ap-grid');
+    var z = grid && grid.offsetHeight ? grid.getBoundingClientRect().height / grid.offsetHeight : 1;
+    return z > 0 && Math.abs(z - 1) > 0.002 ? z : 1;
+  }
+
   function fitTop(navH) {
     var cap = offsetIn(picker);
     var tops = [offsetIn(section.querySelector('.ap-panel')), offsetIn(section.querySelector('.ap-text'))];
     if (cap === null || tops[0] === null || tops[1] === null) return null;
-    var top = Math.min(navH, window.innerHeight - EDGE_GAP - (cap + picker.offsetHeight));
-    return top + Math.min(tops[0] - FLOAT_PX, tops[1]) >= navH ? Math.round(top) : null;
+    var z = zoomOfGrid();
+    var top = Math.min(navH, window.innerHeight - EDGE_GAP - (cap + picker.offsetHeight) * z);
+    return top + Math.min(tops[0] * z - FLOAT_PX, tops[1] * z) >= navH ? Math.round(top) : null;
   }
 
   function layout() {

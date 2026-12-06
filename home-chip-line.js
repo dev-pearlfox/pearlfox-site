@@ -88,11 +88,12 @@
       }
     }
 
-    return function draw(v, s) {
+    return function draw(v, s, z) {
       var c = chip.getBoundingClientRect();
       // From the box's edge that faces the panel to the panel's edge that faces the box, at the row's height.
-      var x1 = (right ? c.left : c.right) - v.left, y1 = c.top + c.height / 2 - v.top;
-      var x2 = (right ? s.right : s.left + s.width * EDGE) - v.left, y2 = s.top + s.height * (rowNow / PIC_H) - v.top;
+      // Screen pixels divided by z (the zoom, see loop): the lines are drawn inside the zoomed container, in its own units.
+      var x1 = ((right ? c.left : c.right) - v.left) / z, y1 = (c.top + c.height / 2 - v.top) / z;
+      var x2 = ((right ? s.right : s.left + s.width * EDGE) - v.left) / z, y2 = (s.top + s.height * (rowNow / PIC_H) - v.top) / z;
       var room = right ? x1 - x2 : x2 - x1;
       var on = c.width > 0 && shown(chip) && room >= MIN_ROOM;   // c.width 0 = the box is not displayed (phones)
       tick(performance.now(), on);
@@ -111,7 +112,11 @@
   function loop() {
     if (!onScreen) { looping = false; return; }
     var v = visual.getBoundingClientRect(), s = shot.getBoundingClientRect();
-    draws.forEach(function (draw) { draw(v, s); });
+    /* z = the shrink-to-fit zoom of short windows (shared.css, owner 2026-12-06): drawn width over layout width, 1 when there is none.
+       Without it the lines were measured on screen but drawn inside the zoomed container, so they missed the panel. */
+    var z = visual.offsetWidth ? v.width / visual.offsetWidth : 1;
+    if (!(z > 0) || Math.abs(z - 1) < 0.002) z = 1;
+    draws.forEach(function (draw) { draw(v, s, z); });
     requestAnimationFrame(loop);
   }
 

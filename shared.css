@@ -189,7 +189,7 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
 /* ---- section 2 honeycomb: what PearlFox builds (owner picked "Honeycomb" from the mock-ups, 2026-12-04; replaced the staircase) ----
    Six pointy-top hexagons (clip-path) around the logo. Absolute inside #company, so the section height and the logo flight are untouched. The logo is NOT scaled (it is the Heart's), so the ring is sized AROUND it: a fixed clearance of 156px sideways and 160px up/down from the logo's visual centre (the logo is 289px tall x 280px wide there), and the hexagons scale with the screen height (--hx-w). Hexagons are squashed to 0.9 of regular (--hx-h = 1.04 x width) so the ring fits laptop screens; squashing a honeycomb evenly is still a honeycomb.
    --px / --py = which cell (in steps of --dx / --dy from the centre), --cy = the centre height. */
-.brand-mark{--hx-w:clamp(120px,calc((100vh - 408px) / 2.08),210px);--hx-h:calc(var(--hx-w) * 1.04);--bm-cy:max(calc((100vh - 64px) / 2),calc(160px + var(--hx-h) + 12px));}
+.brand-mark{--hx-w:clamp(100px,calc((100vh - 408px) / 2.08),210px);--hx-h:calc(var(--hx-w) * 1.04);--bm-cy:max(calc((100vh - 64px) / 2),calc(160px + var(--hx-h) + 12px));}
 .bm-caps{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 .bm-caps-list{list-style:none;margin:0;padding:0;--dx:calc(156px + var(--hx-w) / 2);--dy:calc(160px + var(--hx-h) / 2);--cy:var(--bm-cy);font-size:clamp(11px,calc(var(--hx-w) * 0.085),17px);}
 .bm-cap{position:absolute;box-sizing:border-box;width:var(--hx-w);height:var(--hx-h);left:calc(50% + var(--px) * var(--dx) - var(--hx-w) / 2);top:calc(var(--cy) + var(--py) * var(--dy) - var(--hx-h) / 2);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 calc(var(--hx-w) * 0.1);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(180deg,#FFB066 0%,#FF9A3D 50%,#F57C00 100%);color:#1a0e04;font-weight:700;line-height:1.2;letter-spacing:0.2px;}
@@ -247,8 +247,8 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
 @media (max-width:720px){
   .brand-mark{--bm-logo-h:197px;--bm-gap:28px;--bm-top:max(32px,calc((100svh - 57px - var(--bm-stack)) / 2));padding:0;}
 }
-/* Too short to fit without overlapping the logo: hide rather than overlap. */
-@media (max-height:500px),(min-width:901px) and (max-height:700px),(min-width:721px) and (max-width:900px) and (max-height:724px),(max-width:720px) and (max-height:520px){.bm-caps{display:none;}}
+/* Too short to fit without overlapping the logo: hide rather than overlap. Wide screens (owner, 2026-12-06: the hexagons did not show on a 125% Windows laptop, about 1536x700): the ring needs the tile width (window height - 408px) / 2.08, so it fits down to a 100px tile at 616px tall (was hidden under 701px with a 120px floor, though it fits from 616px up with no overlap; tested at 1536x695 and 1366x620). */
+@media (max-height:500px),(min-width:901px) and (max-height:615px),(min-width:721px) and (max-width:900px) and (max-height:724px),(max-width:720px) and (max-height:520px){.bm-caps{display:none;}}
 
 /* ---- hero ---- */
 header.hero{padding:88px 0 64px;text-align:center;position:relative;}
