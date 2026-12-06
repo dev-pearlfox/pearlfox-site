@@ -296,9 +296,13 @@ header.hero.hero-scenic{padding:0;overflow:hidden;margin-top:-64px;}
 .hero-tagline h2>span:nth-child(5){animation-delay:1.2s;}
 @media (prefers-reduced-motion:reduce){.hero-tagline h2>span{animation:none;}}
 /* Hero photo comes into focus on landing (owner, 2026-12-04): starts blurred and sharpens over 2.2s, finishing about when the tagline and header words have arrived. CSS only, on the <img> itself (a sibling of the tagline and the fade, so they stay sharp). The slight zoom-out is on purpose: a blurred image edge goes soft/transparent, and the extra scale keeps that feathering outside the hero's overflow:hidden box so no dark band shows at the sides. Uses the `scale` property (the img has no transform). Final state is the normal `filter:none`. */
-@keyframes heroFocus{from{filter:blur(28px);scale:1.1;}to{filter:blur(0);scale:1;}}
+/* 2026-12-06 (owner: landing felt stuck during the blur-to-clear): animating filter:blur(28px) on the full 1915px photo made the browser redo the blur on every frame (about a quarter of the frames were late). Now the photo only changes scale, and a small pre-blurred copy of it (hero-wide-blur.webp, 480px wide, 4 KB, the same blur scaled down) sits on top and fades out. Opacity and scale run on the graphics card, so it stays smooth. Same 2.2s and curve. To change the look: the blur strength is baked into hero-wide-blur.webp (make it again from hero-wide.webp). */
+@keyframes heroFocus{from{scale:1.1;}to{scale:1;}}
+/* The fade follows how sharp the OLD blur animation looked, measured frame by frame (edge sharpness of the photo, 0 = blurred, 1 = sharp): 0.4s 0.04, 0.8s 0.15, 1.2s 0.37, 1.4s 0.57, 1.6s 1.0. A plain ease fades far too early (it looked almost sharp at 0.8s), so the keyframes below are 1 minus those values, with a short soft tail. Linear between keyframes; the scale uses the original curve (heroFocus). To make the focus-in more even, edit these percentages. */
+@keyframes heroFocusFade{0%{opacity:1;}4.5%{opacity:.99;}9%{opacity:.98;}13.6%{opacity:.97;}18%{opacity:.96;}27%{opacity:.92;}36%{opacity:.85;}45%{opacity:.76;}54.5%{opacity:.63;}63.6%{opacity:.43;}72.7%{opacity:.1;}86%{opacity:0;}100%{opacity:0;}}
 .hero-photo-mode .hero-bg img.hero-photo{animation:heroFocus 2.2s cubic-bezier(.25,.6,.25,1) backwards;}
-@media (prefers-reduced-motion:reduce){.hero-photo-mode .hero-bg img.hero-photo{animation:none;}}
+.hero-photo-mode .hero-bg::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url(hero-wide-blur.webp) 0 0 / 100% 100% no-repeat;pointer-events:none;animation:heroFocus 2.2s cubic-bezier(.25,.6,.25,1) backwards,heroFocusFade 2.2s linear both;}
+@media (prefers-reduced-motion:reduce){.hero-photo-mode .hero-bg img.hero-photo{animation:none;}.hero-photo-mode .hero-bg::after{display:none;}}
 /* Header text links arrive AFTER the hero words (owner, 2026-12-04). The tagline finishes at about 2.1s (last delay 1.2s + 0.9s), so the links start at 2.1s and follow one by one. HOME PAGE ONLY (the selector needs the flying-logo target, which inner pages do not have), desktop only (phones use the drawer). Only `a` opacity/translate; .navlinks' own transform centres it, never animate that. No `to` keyframe and fill-mode `backwards`, so afterwards the links go back to their normal 0.9 opacity and the hover rules apply. If the tagline timing changes, change the 2.1s base here too. */
 /* All eight links slide down from the top of the screen TOGETHER (owner, 2026-12-04: no stagger), starting at 2.1s. */
 @keyframes navLinkArrive{from{opacity:0;translate:0 -48px;}}
@@ -330,6 +334,7 @@ header.hero.hero-scenic{padding:0;overflow:hidden;margin-top:-64px;}
     width:100%;height:100%;max-width:none;
     object-fit:cover;object-position:35% center;
   }
+  .hero-photo-mode .hero-bg::after{background-size:cover;background-position:35% center;}
   .hero-photo-mode .hero-content{padding:32px 20px;}
   /* Lifted tagline sits closer to the top third of the hero — keeps the
      scenic foreground (fox, chair, waterfall base) visible underneath. */
@@ -441,7 +446,7 @@ section.app-preview::before{
 .ap-app-icon{opacity:var(--ev-icon,1);}
 .ap-text h3,.ap-text > p.ap-tag,.ap-text .btn-explore{opacity:var(--ev-text,1);}
 /* Container (owner, 2026-12-04: "bring the same container back"): the dark card (rgba(0,0,0,0.85), 20px radius, same as the original) holds the "Product 1" title, the Eagle View icon, name, tagline and button, all centred. */
-.ap-app-icon{width:132px;height:132px;display:block;margin:0 0 12px;border-radius:30px;filter:drop-shadow(0 14px 30px rgba(0,0,0,0.55)) drop-shadow(0 0 38px rgba(60,190,175,0.22));}
+.ap-app-icon{width:132px;height:132px;display:block;margin:0 0 12px;border-radius:30px;/* box-shadow, not filter:drop-shadow (2026-12-06): the icons are rounded squares so it looks the same, but a filter was redone on every frame of the glide from section 2 to 3 */box-shadow:0 14px 30px rgba(0,0,0,0.55),0 0 38px rgba(60,190,175,0.22);}
 .ap-text > p.ap-tag{font-size:17px;font-weight:700;letter-spacing:1px;text-transform:none;color:#fff;opacity:1;line-height:1.4;margin:0 0 16px;}
 /* Owner 2026-12-05: "remove the logo container and make the eagle view icon big". No box any more, so the title and tagline carry their own dark halo to stay readable on the wood, and the button is solid teal (the app's colour) so it does not melt into the table. */
 .ap-text h3,.ap-text > p.ap-tag{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85),0 0 34px rgba(0,0,0,.7);}
@@ -565,10 +570,13 @@ section.app-preview::before{
 /* the clip stops 1px short of the edge line: the image sits on a fractional pixel, and with a clip exactly on the line one column of the hidden panel's edge shows as a hairline */
 .ap-click-ready .ap-clip{clip-path:inset(-300px 1px -300px -300px);}
 .ap-click-ready.ap-settled .ap-clip{clip-path:none;}
-.ap-click-ready .ap-panel-shot{transition:translate .8s var(--ap-ease),filter .8s var(--ap-ease);}
+/* Slide-out smoothness (owner, 2026-12-06: "the panel slide in is not smooth"): the picture used to fade its filter:drop-shadow in and out over the same .8s as the slide, and the browser redid that filter on every frame (about 20 of 134 frames late on open, 6 of 89 on close). Now the picture has no filter here, and the shadow is its own plain shape (.ap-clip::before, same outline as the sweep box) that slides with the panel and fades with opacity, both cheap. The blur numbers are DOUBLE the old drop-shadow ones (80px and 60px instead of 40px and 30px) because a filter's blur counts about twice as wide as a box-shadow's; tuned against the old look pixel by pixel (mean difference 0.13 of 255, was 1.9 with the same numbers). Without click-ready (no JS or reduced motion) the picture keeps its own drop-shadow from the base rule. */
+.ap-click-ready .ap-panel-shot{transition:translate .8s var(--ap-ease);filter:none;}
+.ap-click-ready .ap-clip::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:5.29% / calc(22 / var(--ap-ih) * 100%);box-shadow:0 30px 80px rgba(0,0,0,0.5),0 0 60px rgba(252,130,21,0.10);pointer-events:none;transition:translate .8s var(--ap-ease),opacity .8s var(--ap-ease);}
+.ap-click-ready:not(.ap-open) .ap-clip::before{translate:100% 0;opacity:0;}
 .ap-click-ready .ap-badges{transition:translate .8s var(--ap-ease);}
 /* closed: no shadow either, or the hidden body's shadow spreads ~100px to the left of the edge line and darkens the page there; it fades in while the panel slides out */
-.ap-click-ready:not(.ap-open) .ap-panel-shot{translate:calc(416 / 444 * 100%) 0;filter:none;}
+.ap-click-ready:not(.ap-open) .ap-panel-shot{translate:calc(416 / 444 * 100%) 0;}
 .ap-click-ready:not(.ap-open) .ap-badges{translate:calc(416 / 444 * 100%) 0;}
 /* Row badges (owner, 2026-12-05: "badge can shake like in our app"). The number pills are real elements laid over the picture (the picture itself has them blanked out), so one can shake at a time. The layer has the picture's size and position and slides with it, same .8s curve. Size: the layer is a size container, 100cqw = the picture's 444px; the app's 13px text is 25.2px of it = 5.676cqw, and every other size is in em, shaped like the app's .status-count (App.css): side padding 9px, min-width 26px, bold, 99px radius, teal gradient. --y is the row's centre in picture pixels (1117 tall); the pill is 36px high and its colours are sampled from the original picture's pill (muted next to the app's raw #00A896 gradient), so the badges blend in with the picture. Shake = the app's badgeVibrate keyframes, 0.55s, twice. */
 .ap-badges{position:absolute;top:0;left:calc(-100% * 28 / 416);width:calc(100% * 444 / 416);aspect-ratio:444 / 1117;container-type:inline-size;pointer-events:none;}
