@@ -67,7 +67,7 @@
   <div class="wrap" style="padding-top:48px">
     <div class="note-card">
       <p><strong>The short version.</strong> Eagle View is a small Windows sidebar that shows an employee's own Outlook mail, calendar and Teams chats. It signs in as that user only (delegated permissions, no app-wide access), it never sends email, and mail, calendar and chat data travel only between the user's computer and Microsoft. PearlFox's server never sees them.</p>
-      <p class="stamp">Checked against the Eagle View 1.1.9 source and the Microsoft Entra app registration on 5 December 2026. This page covers Microsoft 365 (Outlook, Teams, Azure DevOps). Other sign-ins are optional rows the user adds, and are not covered here.</p>
+      <p class="stamp">Checked against the Eagle View 1.1.9 source and the Microsoft Entra app registration on 5 December 2026. The host lists in section 4 were corrected and re-checked against the source on 6 December 2026. This page covers Microsoft 365 (Outlook, Teams, Azure DevOps). Other sign-ins are optional rows the user adds, and are not covered here.</p>
     </div>
   </div>
 </section>
@@ -142,6 +142,19 @@
           <tr><td>aerpehamlfipdzfsysre.supabase.co</td><td>Email confirmation code (PearlFox)</td></tr>
           <tr><td>eagleview.pearlfox.io</td><td>Update check</td></tr>
           <tr><td>dev.azure.com</td><td>Only if the Azure DevOps row is used</td></tr>
+          <tr><td>app.vssps.visualstudio.com</td><td>Only if the Azure DevOps row is used (finds the user's Azure DevOps organisations)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:18px">Eagle View also has a few small convenience features. They are not needed for mail, calendar or Teams, and they never carry mail, calendar or chat data. Like any web request, they show the computer's IP address to the site that answers:</p>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Optional hosts for convenience features">
+      <table class="tbl">
+        <thead><tr><th>Host</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>api.frankfurter.app</td><td>Exchange rates for the Currency row. The request includes the currency code the user chose.</td></tr>
+          <tr><td>ibjarates.com</td><td>Gold and silver prices in INR</td></tr>
+          <tr><td>cdn.jsdelivr.net</td><td>Gold and silver prices in other currencies</td></tr>
+          <tr><td>The sites a user adds as Quick Links</td><td>The small icon of each link (the link's own site, over https). No third-party icon service is used.</td></tr>
         </tbody>
       </table>
     </div>

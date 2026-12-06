@@ -45,4 +45,5 @@ footer.end{margin-top:30px;padding-top:12px;border-top:1px solid var(--rule);fon
   table{font-size:9.5pt;min-width:0;}
   .tbl-scroll{overflow:visible;}
   h2{margin-top:20px;}
+  footer.end{display:none;} /* the PDF page footer already carries version, date and the newest-version URL */
 }

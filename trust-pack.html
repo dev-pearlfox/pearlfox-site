@@ -47,7 +47,7 @@
   <div>
     <div class="kicker">PearlFox</div>
     <h1>Eagle View Trust Pack</h1>
-    <p class="stamp">Version 1 &middot; 6 December 2026 &middot; checked against Eagle View 1.1.9 and the Microsoft Entra app registration on 5 December 2026</p>
+    <p class="stamp">Version 1.1 &middot; 6 December 2026 &middot; checked against Eagle View 1.1.9 and the Microsoft Entra app registration on 5 December 2026</p>
   </div>
 </header>
 
@@ -170,6 +170,19 @@
     <tr><td>aerpehamlfipdzfsysre.supabase.co</td><td>Email confirmation code (PearlFox)</td></tr>
     <tr><td>eagleview.pearlfox.io</td><td>Update check</td></tr>
     <tr><td>dev.azure.com</td><td>Only if the Azure DevOps row is used</td></tr>
+    <tr><td>app.vssps.visualstudio.com</td><td>Only if the Azure DevOps row is used (finds the user's Azure DevOps organisations)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Eagle View also has a few small convenience features. They are not needed for mail, calendar or Teams, and they never carry mail, calendar or chat data. Like any web request, they show the computer's IP address to the site that answers:</p>
+<div class="tbl-scroll" tabindex="0" role="region" aria-label="Optional hosts for convenience features">
+<table>
+  <thead><tr><th>Host</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td>api.frankfurter.app</td><td>Exchange rates for the Currency row. The request includes the currency code the user chose.</td></tr>
+    <tr><td>ibjarates.com</td><td>Gold and silver prices in INR</td></tr>
+    <tr><td>cdn.jsdelivr.net</td><td>Gold and silver prices in other currencies</td></tr>
+    <tr><td>The sites a user adds as Quick Links</td><td>The small icon of each link (the link's own site, over https). No third-party icon service is used.</td></tr>
   </tbody>
 </table>
 </div>
@@ -183,6 +196,7 @@
     <tr><td>Supabase (Tokyo, Japan)</td><td>Holds the email confirmation record.</td><td>The confirmed email address, its domain, whether it looks like a company or personal address, the confirmation date, and the code in hashed form.</td></tr>
     <tr><td>Resend</td><td>Sends the eight-digit confirmation code by email.</td><td>The address the code is sent to, and the code email.</td></tr>
     <tr><td>GitHub</td><td>Hosts pearlfox.io, eagleview.pearlfox.io and the Eagle View download files.</td><td>Normal web-server data such as IP addresses of people who visit or download.</td></tr>
+    <tr><td>Price and rate services (jsDelivr, frankfurter.app, ibjarates.com)</td><td>Optional gold, silver and currency features inside the app. Not needed for mail, calendar or Teams.</td><td>The computer's IP address and a normal web request. The Currency row also sends the currency code the user chose. No mail, calendar or chat data.</td></tr>
   </tbody>
 </table>
 </div>
@@ -212,7 +226,7 @@
 <p>Our Privacy Policy and Terms of Use: <a href="https://eagleview.pearlfox.io/privacy.html">eagleview.pearlfox.io/privacy.html</a> and <a href="https://eagleview.pearlfox.io/terms.html">eagleview.pearlfox.io/terms.html</a>.</p>
 
 <footer class="end">
-  Eagle View Trust Pack, version 1, 6 December 2026. The newest version is always at <a href="https://pearlfox.io/trust-pack.html">pearlfox.io/trust-pack.html</a>. If this copy is older than that page, use the page. &copy; 2026 PearlFox.
+  Eagle View Trust Pack, version 1.1, 6 December 2026. The newest version is always at <a href="https://pearlfox.io/trust-pack.html">pearlfox.io/trust-pack.html</a>. If this copy is older than that page, use the page. &copy; 2026 PearlFox.
 </footer>
 
 </main>
