@@ -36,6 +36,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pearlfox.io/trust-pack.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pearlfox.io/faq.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

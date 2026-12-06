@@ -224,3 +224,11 @@ How: markup `ul.bm-caps-list` inside `.bm-caps` inside `#company` (index.html; t
 
 - Accessibility rules for new pages: wrap content in a main element (id=main) between the nav and the footer; give every scrollable .tbl-wrap tabindex=0, role=region and an aria-label; headings go h1 then h2 (no skipped level). Check with axe-core (it is in the npx cache) before shipping.
 - NEVER stash, hard-reset or discard changes in this repo: another session keeps uncommitted work in this folder.
+
+## Trust Pack (built 2026-12-06, owner chose "PDF from a web page")
+
+- `trust-pack.html` (+ `trust-pack.css`) is the ONE source: a light, print-first standalone page (no shared.css, system fonts, nothing loaded from outside). `PearlFox-Eagle-View-Trust-Pack.pdf` is GENERATED from it, never edited by hand. Linked from `trust.html` and `it-admin.html` (button "Trust Pack") and listed in `sitemap.xml`.
+- Content rule: only facts already published on `it-admin.html` and `trust.html`. No new claims, no promises, no continuity wording, no Mac username (the PDF was checked: 0 hits).
+- REGENERATE the PDF whenever `it-admin.html`, `trust.html` or `trust-pack.html` change a permission, host, data statement, or the not-done list: `pkill -f chrome-headless-shell ; node "Docs/01 AI Related/build-trust-pack-pdf.js"` (run from the site folder; it uses the local Playwright copy, override with `PW=/path/to/playwright`). The script first runs a DRIFT CHECK (every permission/host row and every not-done item on it-admin.html must appear in the pack) and refuses to build if one is missing. Then bump the version and date in the pack header, the footer line, and in the script's `stamp`.
+- When the self-hosting of fonts/jsDelivr or GoatCounter ships, re-read section 7 of the pack (it deliberately lists only Eagle View's own services; website visitors are sent to the Trust Center).
+- Colours: the fox orange is `#a64b0c` on purpose (white text on the older `#c8601a` failed WCAG contrast at 4.08).
