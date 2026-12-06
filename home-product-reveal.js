@@ -27,6 +27,9 @@
   var shine = section.querySelector('.ap-shine');
   var canClick = !reduced && button && image && shine;
   if (canClick) section.classList.add('ap-click-ready');
+  // Warm-up (owner, 2026-12-06: "first click stucks, second is smooth"): decode the panel picture now,
+  // while the visitor is still reading above, not at the first click (see "Warm layers" in shared.css).
+  if (canClick && image.decode) image.decode().catch(function () {});
 
   var isOpen = false;
 
