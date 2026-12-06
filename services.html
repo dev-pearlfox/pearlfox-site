@@ -25,6 +25,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="quote-form.css">
 <style>
   .co-block{padding:0 0 56px;}
   .co-block h2{font-size:20px;margin:0 0 12px;}
@@ -40,6 +41,7 @@
 </style>
   <script src="pf-counter.js" defer></script>
   <script src="page-warmup.js" defer></script>
+  <script src="quote-form.js" defer></script>
 </head>
 <body>
 
@@ -110,12 +112,69 @@
 
 <section class="about" style="border-top:1px solid rgba(255,255,255,0.08)">
   <div class="wrap">
-    <h2>Ask for a quote</h2>
+    <h2 id="quote">Ask for a quote</h2>
     <p>Tell us what you need. We read every email ourselves.</p>
-    <div class="btn-row" style="margin-top:20px">
-      <a class="btn-primary" href="mailto:admin@pearlfox.io">Email us</a>
-      <a class="btn-secondary" href="it-admin.html">For IT admins</a>
-    </div>
+    <form class="qf" id="quoteForm" novalidate aria-labelledby="quote">
+      <div class="qf-grid">
+        <div class="qf-field">
+          <label for="qfName">Your name</label>
+          <input id="qfName" name="name" type="text" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="qfNameErr">
+          <span class="qf-error" id="qfNameErr"></span>
+        </div>
+        <div class="qf-field">
+          <label for="qfCompany">Company</label>
+          <input id="qfCompany" name="company" type="text" autocomplete="organization" maxlength="100" required aria-required="true" aria-describedby="qfCompanyErr">
+          <span class="qf-error" id="qfCompanyErr"></span>
+        </div>
+        <div class="qf-field">
+          <label for="qfRole">Your role <span class="qf-opt">(optional)</span></label>
+          <input id="qfRole" name="role" type="text" autocomplete="organization-title" maxlength="80">
+        </div>
+        <div class="qf-field">
+          <label for="qfSize">Company size <span class="qf-opt">(optional)</span></label>
+          <select id="qfSize" name="size">
+            <option value="">Prefer not to say</option>
+            <option value="1">Under 100 people</option>
+            <option value="2">100 to 499 people</option>
+            <option value="3">500 to 2000 people</option>
+            <option value="4">More than 2000 people</option>
+          </select>
+        </div>
+        <div class="qf-field wide">
+          <label for="qfType">This is about</label>
+          <select id="qfType" name="type" required aria-required="true" aria-describedby="qfTypeErr">
+            <option value="">Choose one</option>
+            <option>A custom feature for Eagle View</option>
+            <option>Annual care (fixes and email support)</option>
+            <option>A security or IT question</option>
+            <option>Something else</option>
+          </select>
+          <span class="qf-error" id="qfTypeErr"></span>
+        </div>
+        <div class="qf-field wide">
+          <label for="qfNeed">What do you need?</label>
+          <textarea id="qfNeed" name="need" maxlength="1200" required aria-required="true" aria-describedby="qfNeedErr qfCount"></textarea>
+          <span class="qf-error" id="qfNeedErr"></span>
+          <span class="qf-count" id="qfCount">0 / 1200</span>
+        </div>
+      </div>
+      <p class="qf-note">Pressing the button opens <strong>your own mail app</strong> with this message written, addressed to admin@pearlfox.io. Nothing reaches us until you press Send there, and this page keeps nothing.</p>
+      <div class="qf-actions">
+        <button class="btn-primary" type="submit">Write my email</button>
+        <a class="btn-secondary" href="it-admin.html">For IT admins</a>
+      </div>
+      <div class="qf-status" id="qfStatus" role="status"><span id="qfMessage"></span></div>
+      <div class="qf-fallback" id="qfFallback" hidden>
+        <div class="qf-field">
+          <label for="qfPreview">Your message</label>
+          <textarea id="qfPreview" readonly rows="8"></textarea>
+        </div>
+        <div class="qf-actions">
+          <button class="btn-secondary" type="button" id="qfCopy">Copy message</button>
+          <span id="qfCopied" aria-live="polite"></span>
+        </div>
+      </div>
+    </form>
   </div>
 </section>
 

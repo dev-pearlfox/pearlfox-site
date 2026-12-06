@@ -1,0 +1,33 @@
+/* "Ask for a quote" form on services.html. Styles only the form (everything is under .qf), so shared.css is untouched.
+   The form sends nothing by itself: quote-form.js opens the visitor's own mail app with the message ready. */
+section.about .qf{max-width:680px;margin:22px auto 0;text-align:left;}
+.qf-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px;}
+.qf-field{display:flex;flex-direction:column;gap:6px;}
+.qf-field.wide{grid-column:1 / -1;}
+.qf label{font-size:14px;font-weight:600;color:var(--text);}
+.qf .qf-opt{font-weight:400;opacity:0.75;}
+.qf input,.qf select,.qf textarea{
+  width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--text);
+  background:var(--surface-a);border:1px solid var(--border-strong);border-radius:12px;padding:12px 14px;
+}
+.qf select option{background:#1a1a1a;color:var(--text);}
+.qf textarea{min-height:130px;resize:vertical;line-height:1.5;}
+/* The header is fixed to the top: keep a field that gets focus (for example the first one with an error) clear of it. */
+.qf input,.qf select,.qf textarea{scroll-margin-top:96px;}
+.qf input:focus-visible,.qf select:focus-visible,.qf textarea:focus-visible,.qf button:focus-visible{
+  outline:2px solid var(--fox-bright);outline-offset:2px;
+}
+.qf [aria-invalid="true"]{border-color:#FF8A80;}
+.qf .qf-error{font-size:13px;color:#FF8A80;}
+.qf .qf-error:empty{display:none;}
+.qf .qf-count{font-size:12.5px;opacity:0.7;text-align:right;}
+section.about .qf .qf-note{max-width:none;margin:16px 0 0;font-size:13.5px;text-align:left;}
+.qf-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:20px;}
+.qf button{font:inherit;cursor:pointer;border:0;}
+.qf button.btn-primary{font-size:15px;font-weight:700;}
+.qf button.btn-secondary{background:transparent;border:1px solid var(--border-strong);color:var(--text);}
+.qf-status{margin-top:16px;font-size:14.5px;line-height:1.55;color:var(--text);}
+.qf-fallback{margin-top:14px;}
+.qf-fallback[hidden]{display:none;}
+.qf-fallback .qf-actions{margin-top:12px;}
+@media (max-width:720px){.qf-grid{grid-template-columns:1fr;}}
