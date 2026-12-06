@@ -31,6 +31,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="doc-pages.css">
+  <script src="pf-counter.js" defer></script>
 </head>
 <body>
 
@@ -101,11 +102,12 @@
           <tr><td>Resend</td><td>Sends the eight-digit confirmation code by email.</td><td>The address the code is sent to, and the code email.</td></tr>
           <tr><td>GitHub</td><td>Hosts pearlfox.io, eagleview.pearlfox.io and the Eagle View download files.</td><td>Normal web-server data such as IP addresses of people who visit or download.</td></tr>
           <tr><td>Google Fonts</td><td>Delivers the web fonts on the pearlfox.io home and Team pages.</td><td>The visitor's IP address, when one of those pages is opened.</td></tr>
+          <tr><td>GoatCounter (servers in Finland and Germany)</td><td>Counts visits to pearlfox.io and eagleview.pearlfox.io: which pages are opened, from which country, and from which link. Not used inside the Eagle View app.</td><td>The visitor's IP address and browser details when a page is opened. By its own policy it does not store the IP address, sets no cookies and keeps only totals, such as the country, browser type and page.</td></tr>
           <tr><td>Price and rate services (jsDelivr, frankfurter.app, ibjarates.com)</td><td>Optional gold, silver and currency features inside the Eagle View app. Not needed for mail, calendar or Teams.</td><td>The computer's IP address and a normal web request. The Currency row also sends the currency code the user chose. No mail, calendar or chat data.</td></tr>
         </tbody>
       </table>
     </div>
-    <p style="margin-top:14px">The website and download hosting is GitHub Pages and GitHub Releases. Neither website uses analytics or advertising trackers today. The app itself sends no telemetry, crash reports or usage analytics.</p>
+    <p style="margin-top:14px">The website and download hosting is GitHub Pages and GitHub Releases. The two websites use one small visitor counter (GoatCounter, listed above) and no advertising trackers. The Eagle View app itself sends no telemetry, crash reports or usage analytics, and does not talk to the counter.</p>
   </div>
 </section>
 
@@ -144,9 +146,9 @@
     <div class="btn-row" style="margin-top:20px">
       <a class="btn-primary" href="mailto:admin@pearlfox.io?subject=Security">Email admin@pearlfox.io</a>
       <a class="btn-secondary" href="it-admin.html">For IT admins</a>
-      <a class="btn-secondary" href="trust-pack.html">Trust Pack</a>
+      <a class="btn-secondary" href="trust-pack.html" data-goatcounter-click="trust-pack-from-trust" data-goatcounter-title="Trust Pack opened">Trust Pack</a>
     </div>
-    <p style="margin-top:18px;font-size:13px;opacity:0.65">Last reviewed 6 December 2026 (the outside-services table was corrected that day). We update this page whenever something here changes.</p>
+    <p style="margin-top:18px;font-size:13px;opacity:0.65">Last reviewed 6 December 2026 (the outside-services table was corrected and the visitor counter added that day). We update this page whenever something here changes.</p>
   </div>
 </section>
 
