@@ -125,7 +125,7 @@
 
   const board = () => `
     <div class="ex-head ${anim(D.head, 'ex-drop')}">
-      <img class="ex-logo" src="eventexpense-icon.png" alt="">
+      <img class="ex-logo" src="eventexpense-icon.png?v=20261207a" alt="">
       <div class="ex-ht"><b>Annual Sales Summit 2026</b><span>Lisbon · Mar 12–14 · 420 attendees</span></div>
       <span class="ex-live"><i></i>Live budget</span>
     </div>

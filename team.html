@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script src="refresh-home.js" data-home="index.html"></script>
-<script>addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('pf-vt');});</script><!-- a page transition is running: switch off the own-content slide-in fallback (see the style block) -->
+<script src="refresh-home.js?v=20261207c" data-home="index.html"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="page-slide.js"></script>
 <title>Team — PearlFox</title>
 <meta name="description" content="Meet the people behind PearlFox — leadership, core team, marketing, and our mentors and advisors.">
 <link rel="canonical" href="https://pearlfox.io/team.html">
@@ -103,14 +103,10 @@
   /* Arrival (owner, 2026-12-05: "if I click the Team tab the content should slide from the right of the screen", then "the current page also slides left and the Team page slides in"). Two parts:
      1) Page transition (shared.css opts every page in; the NEW page decides the animation, so only arriving here slides): the old page picture runs out to the left while this page runs in from the right, 0.6s, the same no-overshoot curve as the home page product slide. The header does not move (shared.css gives it its own name).
      2) Fallback for browsers with no page transitions: the old own-content slide-in below (panel + footer from the right). The small script in <head> adds class pf-vt when a transition IS running, which turns the fallback off so the two never stack. Knob: the .6s. */
-  @keyframes pfPageOutLeft{from{transform:translateX(0);}to{transform:translateX(-100%);}}
-  @keyframes pfPageInRight{from{transform:translateX(100%);}to{transform:translateX(0);}}
   @keyframes pfPageSlideIn{from{translate:100vw 0;}to{translate:0 0;}}
   @media (prefers-reduced-motion:no-preference){
-    ::view-transition-old(root){animation:pfPageOutLeft .6s cubic-bezier(.22,1,.36,1) both;opacity:1;mix-blend-mode:normal;}
-    ::view-transition-new(root){animation:pfPageInRight .6s cubic-bezier(.22,1,.36,1) both;mix-blend-mode:normal;}
     html:not(.pf-vt){overflow-x:clip;}
-    html:not(.pf-vt) main.p,html:not(.pf-vt) body > footer{animation:pfPageSlideIn .6s cubic-bezier(.22,1,.36,1) both;}
+    html:not(.pf-vt) main.p,html:not(.pf-vt) body > footer{animation:pfPageSlideIn var(--pf-slide-ms) var(--pf-slide-ease) both;}
   }
   @media (prefers-reduced-motion:reduce){
     .p-arch,.p-arch img,.p-name{transition:none;}
@@ -136,7 +132,7 @@
       <a href="team.html" aria-current="page">Team</a>
       <a href="security.html">Security</a>
       <a href="faq.html">FAQ</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="contact.html">Contact</a>
     </div>
   </div>
 </nav>
@@ -207,7 +203,7 @@
       <a href="index.html#products">Products</a>
       <a href="security.html">Security</a>
       <a href="faq.html">FAQ</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="contact.html">Contact</a>
       <a href="https://eagleview.pearlfox.io/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy ↗</a>
       <a href="https://eagleview.pearlfox.io/terms.html" target="_blank" rel="noopener noreferrer">Terms of Use ↗</a>
     </div>

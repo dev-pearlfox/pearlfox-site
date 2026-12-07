@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="refresh-home.js?v=20261207c" data-home="index.html"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="page-slide.js"></script>
+<title>Contact — PearlFox</title>
+<meta name="description" content="Contact PearlFox: Eagle View help, custom work and quotes, partnerships, or a security question. We read every email ourselves: admin@pearlfox.io.">
+<link rel="canonical" href="https://pearlfox.io/contact.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PearlFox">
+<meta property="og:url" content="https://pearlfox.io/contact.html">
+<meta property="og:title" content="Contact — PearlFox">
+<meta property="og:description" content="Eagle View help, custom work and quotes, partnerships, or a security question. We read every email ourselves.">
+<meta property="og:image" content="https://pearlfox.io/social-card.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="PearlFox logo — fox curled around a luminous pearl">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contact — PearlFox">
+<meta name="twitter:description" content="Eagle View help, custom work and quotes, partnerships, or a security question. We read every email ourselves.">
+<meta name="twitter:image" content="https://pearlfox.io/social-card.png">
+<meta name="twitter:image:alt" content="PearlFox logo — fox curled around a luminous pearl">
+<link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="quote-form.css">
+<style>
+  /* Contact page (owner, 2026-12-07: "design an individual Contact page using the first design (design 1)").
+     Design 1 = the sunset hero scene (kept as the inline picture below) + a row of "how can we help" cards + a quiet form.
+     Everything here is under .ct-* so no other page is touched. The cards reuse shared.css .about-cards / .about-card;
+     the form reuses quote-form.css (.qf). */
+
+  /* Hero: shared.css already tucks .hero-scenic under the (transparent) header. Smaller logo and tighter padding than the home hero,
+     so the first cards peek in even on a short Windows window. */
+  .ct-hero .hero-content{padding:128px 24px 72px;}
+  .ct-hero .hero-content img{width:112px;margin-bottom:18px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(0,0,0,.35));}/* soft shadow so the logo lifts off the pale mountains */
+  .ct-hero .hero-content h1{font-size:44px;}
+  .ct-hero .hero-content p.lead{max-width:640px;text-wrap:balance;}
+  .ct-hero .btn-row{margin-top:4px;}
+  /* The lead is light text on the pale mountains: a soft dark glow keeps it readable.
+     The h1 must NOT use text-shadow: its "touch" is gradient text with a see-through fill, so a text-shadow shows THROUGH the letters and turns them muddy (owner saw this, 2026-12-07). drop-shadow follows the painted letters only. */
+  .ct-hero .hero-content p.lead{text-shadow:0 1px 14px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.35);}
+  .ct-hero .hero-content h1{filter:drop-shadow(0 2px 10px rgba(0,0,0,.45));}
+  /* "touch" sits on orange mountains, so on this page only its gradient stays in the light-amber range (the global one ends in deep red, which melts into the hills). */
+  header.ct-hero h1 .fox{background:linear-gradient(135deg,#FFD28A,#FF9A3C);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  @media (max-width:720px){
+    .ct-hero .hero-content{padding:104px 20px 56px;}
+    .ct-hero .hero-content h1{font-size:34px;}
+  }
+
+  /* "How can we help?" cards */
+  section.ct-help{padding:14px 0 34px;text-align:center;border-top:0;}
+  .ct-help .about-cards{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px;}
+  .ct-help .about-card{display:flex;flex-direction:column;padding:22px 20px 20px;transition:transform .25s ease,border-color .25s ease,background .25s ease;}
+  .ct-help .about-card:hover{transform:translateY(-4px);border-color:rgba(255,178,69,0.45);background:rgba(255,255,255,0.07);}
+  .ct-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+    background:linear-gradient(135deg,rgba(255,178,69,0.2),rgba(217,40,2,0.16));border:1px solid rgba(255,178,69,0.3);color:var(--fox-bright);}
+  .ct-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .ct-help .about-card p{flex:1;}
+  .ct-card-link{display:inline-block;margin-top:14px;color:var(--fox-bright);font-weight:700;font-size:14.5px;text-decoration:none;}
+  .ct-card-link:hover,.ct-card-link:focus-visible{text-decoration:underline;}
+  .ct-card-link + .ct-card-link{margin-left:14px;}
+  @media (max-width:960px){.ct-help .about-cards{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.ct-help .about-cards{grid-template-columns:1fr;}.ct-card-link{margin-top:12px;}}
+  @media (prefers-reduced-motion:reduce){.ct-help .about-card{transition:none;}.ct-help .about-card:hover{transform:none;}}
+
+  /* Form block: the quote form's look, with the contact page's own spacing */
+  section.ct-write{padding:34px 0 56px;}
+  .ct-write .qf-grid{grid-template-columns:1fr 1fr;}
+  .ct-direct{margin:26px auto 0;max-width:680px;text-align:center;color:var(--text-muted);font-size:14.5px;line-height:1.6;}
+  .ct-direct a{color:var(--fox-bright);font-weight:700;text-decoration:none;}
+  .ct-direct a:hover{text-decoration:underline;}
+</style>
+<script src="pf-counter.js" defer></script>
+<script src="page-warmup.js" defer></script>
+<script src="contact-form.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="nav-logo-static" aria-label="PearlFox home">
+      <span class="nav-logo-static-icon"><img src="apple-touch-icon.png" alt="" width="180" height="180"></span>
+      <span class="nav-logo-static-word"><img src="wordmark.webp" alt="" width="840" height="280"></span>
+    </a>
+    <div class="navlinks">
+      <a href="index.html">Home</a>
+      <a href="index.html#products">Products</a>
+      <a href="services.html">Services</a>
+      <a href="company.html">Company</a>
+      <a href="team.html">Team</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<header class="hero hero-scenic ct-hero">
+  <div class="hero-bg" aria-hidden="true">
+    <svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3A2410"/>
+          <stop offset="38%" stop-color="#7A3200"/>
+          <stop offset="68%" stop-color="#C98F63"/>
+          <stop offset="100%" stop-color="#0B0B0B"/>
+        </linearGradient>
+        <radialGradient id="sun" cx="50%" cy="30%" r="45%">
+          <stop offset="0%" stop-color="#FFC178" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#FFC178" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="700" fill="url(#sky)"/>
+      <ellipse cx="800" cy="230" rx="500" ry="260" fill="url(#sun)"/>
+      <!-- back mountains -->
+      <polygon points="0,420 100,340 220,400 340,300 480,380 620,320 760,390 900,310 1040,370 1180,300 1320,380 1460,330 1600,400 1600,700 0,700" fill="#C98F63" opacity="0.30"/>
+      <rect x="0" y="400" width="1600" height="60" fill="#FBF6EF" opacity="0.06"/>
+      <!-- mid mountains -->
+      <polygon points="0,480 150,420 300,470 450,400 600,460 750,410 900,470 1050,400 1200,460 1350,410 1600,460 1600,700 0,700" fill="#8A1204" opacity="0.45"/>
+      <rect x="0" y="470" width="1600" height="50" fill="#FBF6EF" opacity="0.05"/>
+      <!-- front rolling hill -->
+      <path d="M0,560 C200,520 400,600 600,560 C800,520 1000,600 1200,560 C1400,530 1500,570 1600,555 L1600,700 L0,700 Z" fill="#0B0B0B" opacity="0.92"/>
+      <!-- desk + laptop silhouette: design 1 had it in the middle; here the hero is shorter and the text sits on top of the middle, so it is moved to the right, where the picture is empty -->
+      <g opacity="0.9" transform="translate(470 0)">
+        <rect x="772" y="553" width="96" height="7" rx="2" fill="#0B0B0B"/>
+        <rect x="780" y="560" width="6" height="42" fill="#0B0B0B"/>
+        <rect x="854" y="560" width="6" height="42" fill="#0B0B0B"/>
+        <path d="M796,553 L796,540 L844,540 L844,553 Z" fill="#0B0B0B"/>
+        <path d="M796,540 L804,505 L836,505 L844,540 Z" fill="#0B0B0B"/>
+        <rect x="806" y="510" width="28" height="18" fill="#FFB245" opacity="0.55"/>
+      </g>
+      <!-- fireflies -->
+      <circle cx="420" cy="360" r="2.4" fill="#FFC178" opacity="0.8"/>
+      <circle cx="1180" cy="330" r="2" fill="#FFC178" opacity="0.6"/>
+      <circle cx="980" cy="420" r="1.8" fill="#FFC178" opacity="0.7"/>
+      <circle cx="300" cy="440" r="1.6" fill="#FFC178" opacity="0.55"/>
+    </svg>
+    <div class="hero-fade"></div>
+  </div>
+  <div class="wrap hero-content">
+    <img src="hero-logo.webp" alt="PearlFox logo">
+    <h1>Get in <span class="fox">touch</span></h1>
+    <p class="lead">Questions, feedback, support, or anything else — we read every email ourselves.</p>
+    <div class="btn-row">
+      <a class="btn-primary" href="mailto:admin@pearlfox.io">Email admin@pearlfox.io</a>
+      <a class="btn-secondary" href="#write">Write a message</a>
+    </div>
+  </div>
+</header>
+
+<section class="about ct-help">
+  <div class="wrap">
+    <h2>How can we help?</h2>
+    <p>Pick the closest one and your email opens with the subject already filled in.</p>
+    <div class="about-cards">
+
+      <div class="about-card">
+        <div class="ct-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".7"/></svg></div>
+        <h3>Eagle View help</h3>
+        <p>Setting it up, something not working, or a question the FAQ does not answer.</p>
+        <span><a class="ct-card-link" href="mailto:admin@pearlfox.io?subject=Eagle%20View%20help">Email us &rarr;</a><a class="ct-card-link" href="faq.html">FAQ</a></span>
+      </div>
+
+      <div class="about-card">
+        <div class="ct-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></div>
+        <h3>Custom work</h3>
+        <p>New features or changes to Eagle View for your company. You email us what you need, and we reply with a quote.</p>
+        <span><a class="ct-card-link" href="mailto:admin@pearlfox.io?subject=Custom%20work%20quote">Email us &rarr;</a><a class="ct-card-link" href="services.html">Services</a></span>
+      </div>
+
+      <div class="about-card">
+        <div class="ct-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg></div>
+        <h3>Partnerships</h3>
+        <p>Investor questions, working together, or anything else you want to talk through.</p>
+        <span><a class="ct-card-link" href="mailto:admin@pearlfox.io?subject=Partnership">Email us &rarr;</a><a class="ct-card-link" href="company.html">Company</a></span>
+      </div>
+
+      <div class="about-card">
+        <div class="ct-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.2c0 4.3-2.9 7.9-7 9.8-4.1-1.9-7-5.5-7-9.8V6z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg></div>
+        <h3>Security</h3>
+        <p>A security or IT question, or something you found. Our Trust Center answers the common ones.</p>
+        <span><a class="ct-card-link" href="mailto:admin@pearlfox.io?subject=Security">Email us &rarr;</a><a class="ct-card-link" href="trust.html">Trust Center</a></span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="about ct-write" id="write">
+  <div class="wrap">
+    <h2 id="writeTitle">Write to us</h2>
+    <p>Rather write it here? Fill this in and we will set up the email for you.</p>
+    <form class="qf" id="contactForm" novalidate aria-labelledby="writeTitle">
+      <div class="qf-grid">
+        <div class="qf-field">
+          <label for="cfName">Your name</label>
+          <input id="cfName" name="name" type="text" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="cfNameErr">
+          <span class="qf-error" id="cfNameErr"></span>
+        </div>
+        <div class="qf-field">
+          <label for="cfType">This is about</label>
+          <select id="cfType" name="type" required aria-required="true" aria-describedby="cfTypeErr">
+            <option value="">Choose one</option>
+            <option>Eagle View help</option>
+            <option>Custom work or a quote</option>
+            <option>A partnership or investment</option>
+            <option>A security or IT question</option>
+            <option>Something else</option>
+          </select>
+          <span class="qf-error" id="cfTypeErr"></span>
+        </div>
+        <div class="qf-field wide">
+          <label for="cfMessage">Your message</label>
+          <textarea id="cfMessage" name="message" maxlength="1200" required aria-required="true" aria-describedby="cfMessageErr cfCount"></textarea>
+          <span class="qf-error" id="cfMessageErr"></span>
+          <span class="qf-count" id="cfCount">0 / 1200</span>
+        </div>
+      </div>
+      <p class="qf-note">Pressing the button opens <strong>your own mail app</strong> with this message written, addressed to admin@pearlfox.io. Nothing reaches us until you press Send there, and this page keeps nothing.</p>
+      <div class="qf-actions">
+        <button class="btn-primary" type="submit">Write my email</button>
+      </div>
+      <div class="qf-status" id="cfStatus" role="status"><span id="cfResult"></span></div>
+      <div class="qf-fallback" id="cfFallback" hidden>
+        <div class="qf-field">
+          <label for="cfPreview">Your message, ready to copy</label>
+          <textarea id="cfPreview" readonly rows="8"></textarea>
+        </div>
+        <div class="qf-actions">
+          <button class="btn-secondary" type="button" id="cfCopy">Copy message</button>
+          <span id="cfCopied" aria-live="polite"></span>
+        </div>
+      </div>
+    </form>
+    <p class="ct-direct">Or email us directly: <a href="mailto:admin@pearlfox.io">admin@pearlfox.io</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="copy">© 2026 PearlFox. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#products">Products</a>
+      <a href="company.html">Company</a>
+      <a href="services.html">Services</a>
+      <a href="security.html">Security</a>
+      <a href="trust.html">Trust Center</a>
+      <a href="it-admin.html">For IT admins</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://eagleview.pearlfox.io/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy ↗</a>
+      <a href="https://eagleview.pearlfox.io/terms.html" target="_blank" rel="noopener noreferrer">Terms of Use ↗</a>
+    </div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+</body>
+</html>

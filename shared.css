@@ -455,7 +455,7 @@ section.app-preview::before{
 .ap-text h3,.ap-text > p.ap-tag,.ap-text .btn-explore{opacity:var(--ev-text,1);}
 /* Container (owner, 2026-12-04: "bring the same container back"): the dark card (rgba(0,0,0,0.85), 20px radius, same as the original) holds the "Product 1" title, the Eagle View icon, name, tagline and button, all centred. */
 .ap-app-icon{width:132px;height:132px;display:block;margin:0 0 12px;border-radius:30px;/* box-shadow, not filter:drop-shadow (2026-12-06): the icons are rounded squares so it looks the same, but a filter was redone on every frame of the glide from section 2 to 3 */box-shadow:0 14px 30px rgba(0,0,0,0.55),0 0 38px rgba(60,190,175,0.22);}
-.ap-text > p.ap-tag{font-size:17px;font-weight:700;letter-spacing:1px;text-transform:none;color:#fff;opacity:1;line-height:1.4;margin:0 0 16px;}
+.ap-text > p.ap-tag{font-size:18.7px;font-weight:700;letter-spacing:1.1px;/* 17px / 1px x 1.1: the size the tagline used to pop to on hover (owner, 2026-12-07: "make that size the default"). It no longer zooms on hover, see the hover block below. */text-transform:none;color:#fff;opacity:1;line-height:23.8px;/* the OLD line box (17px x 1.4): the bigger text must not make section 3 taller */margin:0 0 16px;}
 /* Owner 2026-12-05: "remove the logo container and make the eagle view icon big". No box any more, so the title and tagline carry their own dark halo to stay readable on the wood, and the button is solid teal (the app's colour) so it does not melt into the table. */
 .ap-text h3,.ap-text > p.ap-tag{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85),0 0 34px rgba(0,0,0,.7);}
 .ap-text > p.ap-tag{text-shadow:0 3px 4px rgba(0,0,0,1),0 0 8px rgba(0,0,0,1),0 0 18px rgba(0,0,0,.95),0 0 38px rgba(0,0,0,.85);}
@@ -465,8 +465,9 @@ section.app-preview::before{
 .ap-text .ap-arrow{display:inline-block;}
 @keyframes apArrowNudge{0%,100%{translate:0 0;}50%{translate:6px 0;}}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .ap-app-icon,.ap-text h3,.ap-text > p.ap-tag,.ap-text .btn-explore{transition:scale var(--pf-spring);}
-  .ap-app-icon:hover,.ap-text h3:hover,.ap-text > p.ap-tag:hover,.ap-text .btn-explore:hover{scale:1.1;}
+  /* The tagline (p.ap-tag) is NOT in this list any more (2026-12-07): its 1.1x is built into its font-size above. */
+  .ap-app-icon,.ap-text h3,.ap-text .btn-explore{transition:scale var(--pf-spring);}
+  .ap-app-icon:hover,.ap-text h3:hover,.ap-text .btn-explore:hover{scale:1.1;}
   .ap-text .btn-explore:hover .ap-arrow{animation:apArrowNudge .7s ease-in-out infinite;}
 }
 
@@ -717,7 +718,7 @@ section.app-preview::before{
   .ap-text{padding:0;border-radius:0;}
   .ap-text h3{font-size:32px;}
   .ap-app-icon{width:104px;height:104px;border-radius:24px;}
-  .ap-text > p.ap-tag{font-size:15px;}
+  .ap-text > p.ap-tag{font-size:16.5px;line-height:21px;}/* 15px x 1.1, same reason; line box stays 15px x 1.4 */
   /* Panel scales up on mobile — at 180px it was overshadowed by the
      rings/background. Bumped so the Eagle View screenshot reads clearly
      as the hero of this section. Rings grown proportionally so the panel
@@ -732,7 +733,7 @@ section.app-preview::before{
   .ap-text{padding:0;}
   .ap-text h3{font-size:28px;}
   .ap-app-icon{width:92px;height:92px;border-radius:21px;margin-bottom:10px;}
-  .ap-text > p.ap-tag{font-size:14px;letter-spacing:.7px;margin-bottom:13px;}
+  .ap-text > p.ap-tag{font-size:15.4px;line-height:19.6px;letter-spacing:.77px;margin-bottom:13px;}/* 14px / .7px x 1.1; line box stays 14px x 1.4 */
   .ap-visual{min-height:560px;}
   .ap-ring1{width:286px;height:286px;margin:-143px 0 0 -143px;}
   .ap-ring2{width:352px;height:352px;margin:-176px 0 0 -176px;}
@@ -953,14 +954,15 @@ section.app-preview{
 
 
 /* ============================================================
-   PAGE TRANSITIONS (owner, 2026-12-05: "on whichever page I am on, when I click the Team tab the current page slides left and the Team page slides in from the right")
+   PAGE TRANSITIONS (owner, 2026-12-05: "on whichever page I am on, when I click the Team tab the current page slides left and the Team page slides in from the right"; 2026-12-06: "the other tabs should open like that too, and vice versa")
    Cross-document view transitions (Chrome, Edge, Safari 18.2+; browsers without them just open the page, and team.html has its own slide-in fallback).
-   Every page loads this file, so this one opt-in covers all of them with no change to the page files and no script (shared.js is not touched).
+   Every page loads this file, so this one opt-in covers all of them (shared.js is not touched).
    - The opt-in below makes the browser take a picture of the page you leave and of the page you arrive on.
    - The header keeps its own name, so it stays put while the page slides; the big home logo and wordmark (they can be docked in the header)
      get names too so they stay with the header instead of sliding away with the page.
-   - The swap itself is instant for every link EXCEPT Team: team.html is the only page that gives the pictures a slide (it runs the old one
-     out to the left and the new one in from the right). The new page decides, so no other link changes.
+   - Which way they slide is decided by page-slide.js (plain script in <head>): it sets html[data-pf-slide] to 'fwd' (to a tab on the right of
+     the menu: old page out to the left, new one in from the right) or 'back' (to a tab on the left: the other way round). Without that attribute
+     (a page that is not in the menu) the swap is instant. Menu order: Home, Products, Services, Company, Team, Security, FAQ, Contact.
    ============================================================ */
 @view-transition{navigation:auto;}
 body > nav{view-transition-name:pf-nav;}
@@ -968,5 +970,19 @@ body > nav{view-transition-name:pf-nav;}
 .brand-mark-word{view-transition-name:pf-logo-word;}
 ::view-transition-old(root){animation:none;opacity:0;}
 ::view-transition-new(root){animation:none;opacity:1;}
-/* The browser's own 0.25s fade and size animations would make every other link feel slower (and ignore clicks for that time), so they are 0s. team.html's (root) slide rules are more specific than these (*) ones and still run. */
+/* The browser's own 0.25s fade and size animations would make every link feel slower (and ignore clicks for that time), so they are 0s. The (root) slide rules below are more specific than these (*) ones and still run. */
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s;}
+/* THE ONE PLACE to tune the slide (owner, 2026-12-06: "slow down and smooth the slide"). Was .6s with an ease-OUT curve (.22,1,.36,1): it
+   jumped off at full speed and crawled at the end. Now 1.4s (owner asked for a little slower than 1s) with a gentle ease-IN-OUT: soft start, smooth middle, soft landing. Slower = bigger
+   number; softer start/end = pull the curve's two middle numbers further from 0 / 1. Team's own fallback (team.html) reads the same two. */
+:root{--pf-slide-ms:1.4s;--pf-slide-ease:cubic-bezier(.55,0,.15,1);}
+@keyframes pfSlideOutLeft{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+@keyframes pfSlideInRight{from{transform:translateX(100%);}to{transform:translateX(0);}}
+@keyframes pfSlideOutRight{from{transform:translateX(0);}to{transform:translateX(100%);}}
+@keyframes pfSlideInLeft{from{transform:translateX(-100%);}to{transform:translateX(0);}}
+@media (prefers-reduced-motion:no-preference){
+  html[data-pf-slide="fwd"]::view-transition-old(root){animation:pfSlideOutLeft var(--pf-slide-ms) var(--pf-slide-ease) both;opacity:1;mix-blend-mode:normal;}
+  html[data-pf-slide="fwd"]::view-transition-new(root){animation:pfSlideInRight var(--pf-slide-ms) var(--pf-slide-ease) both;mix-blend-mode:normal;}
+  html[data-pf-slide="back"]::view-transition-old(root){animation:pfSlideOutRight var(--pf-slide-ms) var(--pf-slide-ease) both;opacity:1;mix-blend-mode:normal;}
+  html[data-pf-slide="back"]::view-transition-new(root){animation:pfSlideInLeft var(--pf-slide-ms) var(--pf-slide-ease) both;mix-blend-mode:normal;}
+}
