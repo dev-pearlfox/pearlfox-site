@@ -11,7 +11,7 @@
  *   shared.css), and how far you have scrolled picks 1, 2 or 3 (first, second, last third).
  *   Clicking or keying a number scrolls to the middle of that number's third and ignores scroll
  *   changes until it lands, so the glass never flickers through the numbers in between.
- *   Phones / the stacked layout (900px and below), windows under 740px tall and reduced motion
+ *   Phones now pin too (2026-12-07); tablets (721-900px), windows too short for the fit check and reduced motion
  *   get no pin: there the numbers work by click and tap only.
  * Own file on purpose: shared.js (the Heart) is not touched. The logo flight only reads section
  * 2's edge, and the pin starts exactly where the flight ends (the nav line), so it is not
@@ -26,7 +26,9 @@
   var glass = picker.querySelector('.ap-pick-glass');
   var tabs = [].slice.call(picker.querySelectorAll('[role="tab"]'));
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var wide = window.matchMedia('(min-width: 901px)');
+  // Desktop (901px and up) and PHONES (720px and below; owner, 2026-12-07: "from product 1 swipe up then lead to product 2 ... same like desktop").
+  // The tablet in between (721-900px, stacked layout) still has no pin.
+  var wide = window.matchMedia('(min-width: 901px), (max-width: 720px)');
   var wrap = section.parentElement;          // .ap-pin (index.html); without it there is simply no pin
   var nav = document.querySelector('nav');
   var EDGE_GAP = 8;                          // px kept between the capsule and the bottom of the window

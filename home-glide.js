@@ -77,7 +77,7 @@
   // on the wrapper), products 2 and 3 are two more resting places inside section 3: the middle of
   // their thirds of the runway, the same spots the picker's numbers scroll to. So one flick takes
   // you from product 1 to 2, and the next one from 2 to 3, exactly like hero -> section 2 -> section 3
-  // (owner, 2026-12-05). No pin (phone, short window, reduced motion) = no extra places.
+  // (owner, 2026-12-05). No pin (tablet, short window, reduced motion) = no extra places. Phones pin too since 2026-12-07.
   var pinStops = function () {
     if (products3 === products || !products3.classList.contains('ap-pin-on')) return [];
     var run = parseFloat(products3.style.getPropertyValue('--ap-run'));
@@ -89,7 +89,7 @@
 
   // The last stop (owner, 2026-12-05): after product 3 the next flick lands on .home-end (what PearlFox does,
   // Get in touch, footer), which CSS makes one screen tall while the pin is on. It never goes past the end of
-  // the page. Only with the pin on: on a phone section 3 is long and has to scroll normally.
+  // the page. Only with the pin on (phones included since 2026-12-07).
   var endStop = function () {
     var end = document.querySelector('.home-end');
     if (!end || products3 === products || !products3.classList.contains('ap-pin-on')) return [];

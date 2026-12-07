@@ -79,6 +79,7 @@
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="home-linkx-board.css?v=20261206a">
 <link rel="stylesheet" href="home-eventx-board.css?v=20261207b">
+<link rel="stylesheet" href="home-phone-products.css?v=20261207m">
 <link rel="preload" href="fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin><!-- start the font download now, not after fonts/marcellus.css is read and the text is laid out: no fallback-font flash on the first visit -->
 <link rel="stylesheet" href="fonts/marcellus.css">
 
@@ -221,6 +222,8 @@
 
       <!-- Line from the "Unread mails" box to the Mails row on the panel; home-chip-line.js draws it (the box floats, so it is redrawn every frame). -->
       <svg class="ap-link" aria-hidden="true" focusable="false"><path class="ap-link-line"/><circle class="ap-link-ring"/><circle class="ap-link-dot"/></svg>
+      <!-- Phones only (home-phone-products.css): the same Explore & Download link as the one under the name, shown beside the bottom of the panel there while the one under the name is hidden. Hidden on desktop and tablet, so only one of the two is ever in the page. -->
+      <a class="ap-explore-phone" href="https://eagleview.pearlfox.io" target="_blank" rel="noopener noreferrer">Explore &amp;<br>Download <span aria-hidden="true">→</span></a>
 
       <!-- The panel starts tucked behind its right edge with only the toggle showing;
            the visitor clicks the toggle and it slides out (home-product-reveal.js).

@@ -251,6 +251,23 @@ body.is-scrolling .brand-mark-bg *{animation-play-state:paused!important;}
 @media (max-width:720px){
   .brand-mark{--bm-logo-h:197px;--bm-gap:28px;--bm-top:max(32px,calc((100svh - 57px - var(--bm-stack)) / 2));padding:0;}
 }
+/* PHONES (720px and below): the same six-hexagon RING around the logo as on desktop (owner, 2026-12-07: "like the hexagonal on desktop view", chose "smaller logo, bigger hexagons"). CSS only, shared.js untouched. It reuses the desktop machinery: ONE scale --bm-s drives the logo (220px icon, 280px wordmark at scale 1) AND the ring (210px tiles, same spacing), so the proportions are exactly the desktop ones. The ring is 732 units wide and 756 tall at scale 1, so the scale is the smaller of (screen width - 28px) / 732 and (screen height - 81px) / 756, kept between .4 and .8 (383px wide phone: about .49, logo about 107px). Without tan(atan2()) support the scale stays .5. Chain order and cell numbers are the desktop ones (the 900px cluster rules above are overridden here). Tablets (721-900px) keep the small cluster under the logo. */
+@media (max-width:720px){
+  .brand-mark{--bm-s:.5;--hx-w:calc(210px * var(--bm-s));--hx-h:calc(var(--hx-w) * 1.04);--bm-cy:max(calc((100svh - 57px) / 2),calc(160px * var(--bm-s) + var(--hx-h) + 12px));}
+  @supports (width:calc(1px * tan(atan2(1px,1px)))){.brand-mark{--bm-s:clamp(.4,min(tan(atan2(100vw - 28px,732px)),tan(atan2(100svh - 81px,756px))),.8);}}
+  .brand-mark > .wrap{margin-top:calc(var(--bm-cy) - 146px * var(--bm-s));}
+  .brand-mark-icon{width:calc(220px * var(--bm-s));margin-bottom:calc(-24px * var(--bm-s));}
+  .brand-mark-word{width:calc(280px * var(--bm-s));margin-bottom:calc(28px * var(--bm-s));}
+  .bm-caps-list{--dx:calc(156px * var(--bm-s) + var(--hx-w) / 2);--dy:calc(160px * var(--bm-s) + var(--hx-h) / 2);--cy:var(--bm-cy);}
+  .bm-cap:nth-child(1){--px:-0.5;--py:-1;--qx:-1;--qy:0;--i:5;}
+  .bm-cap:nth-child(2){--px:0.5;--py:-1;--qx:0.5;--qy:-1;--i:0;}
+  .bm-cap:nth-child(3){--px:-1;--py:0;--qx:-0.5;--qy:1;--i:4;}
+  .bm-cap:nth-child(4){--px:1;--py:0;--qx:0.5;--qy:-1;--i:1;}
+  .bm-cap:nth-child(5){--px:-0.5;--py:1;--qx:0.5;--qy:1;--i:3;}
+  .bm-cap:nth-child(6){--px:0.5;--py:1;--qx:1;--qy:0;--i:2;}
+  /* The circuit pattern SVG has no size of its own, so it took its height from its shape (width * 1.25 = only 479px on a 383px phone) and stopped two thirds of the way down the 100svh section (owner, 2026-12-07: "the background design is not full on screen"). Fill the box instead; the SVG already has preserveAspectRatio slice, so it covers without stretching. */
+  .brand-mark-pcb-dense{display:block;width:100%;height:100%;}
+}
 /* Too short to fit without overlapping the logo: hide rather than overlap. Wide screens: the ring and the logo now scale together (--bm-s, above), so it fits down to about 504px tall and is hidden only under 521px (owner, 2026-12-06: the hexagons did not show on a 125% Windows laptop; before: hidden under 701px, then 616px). */
 @media (max-height:500px),(min-width:901px) and (max-height:520px),(min-width:721px) and (max-width:900px) and (max-height:724px),(max-width:720px) and (max-height:520px){.bm-caps{display:none;}}
 
@@ -985,4 +1002,19 @@ body > nav{view-transition-name:pf-nav;}
   html[data-pf-slide="fwd"]::view-transition-new(root){animation:pfSlideInRight var(--pf-slide-ms) var(--pf-slide-ease) both;mix-blend-mode:normal;}
   html[data-pf-slide="back"]::view-transition-old(root){animation:pfSlideOutRight var(--pf-slide-ms) var(--pf-slide-ease) both;opacity:1;mix-blend-mode:normal;}
   html[data-pf-slide="back"]::view-transition-new(root){animation:pfSlideInLeft var(--pf-slide-ms) var(--pf-slide-ease) both;mix-blend-mode:normal;}
+}
+
+/* Phone header: three-line button on the LEFT, logo on the RIGHT, like the desktop home header (owner, 2026-12-07; phones only, 720px and below,
+   desktop and tablet rules above are not touched). CSS only: shared.js is not edited, it measures the header logo's spot live, so the flying logo
+   follows it to the right. The button keeps its 10px padding, so the negative margin puts the lines on the same 16px gutter as the logo. */
+@media (max-width:720px){
+  nav .nav-toggle{order:-1;margin-left:-10px;}
+  /* The logo box is wider than the artwork (same quirk as the desktop rule above), so it is pulled right until the wordmark ends on the 16px gutter:
+     -59px for the 165px box, -53px for the 148px box (360px and narrower). The box then hangs a little past the screen edge, and a phone would widen the whole
+   page to fit it (tested: html overflow-x:clip does NOT stop that), so the header row itself clips sideways overflow (y stays visible for the menu drawer). */
+  nav .nav-logo-target,nav .nav-logo-static{margin-left:auto;margin-right:-59px;}
+  nav .wrap{overflow-x:clip;overflow-y:visible;}
+}
+@media (max-width:360px){
+  nav .nav-logo-target,nav .nav-logo-static{margin-right:-53px;}
 }
