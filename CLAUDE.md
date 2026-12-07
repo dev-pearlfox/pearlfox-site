@@ -275,3 +275,15 @@ Owner: "wherever the user does a refresh or hard refresh, it simply goes to the 
 - A hard refresh still fetches fresh files (tested against a server sending `max-age=600`).
 - The `?v=` on the tag (now `20261207c`) must be bumped when the file changes, because GitHub Pages caches for 10 minutes.
 - Test: `/tmp/pfperf/reftest.js`-style: 12 page and scroll cases, soft and hard reload, record scrollY per frame from the first frame: `y` must be 0 in every frame that is visible.
+
+## Security and FAQ moved to the Eagle View site; menu is now 6 tabs (owner, 2026-12-07; LOCAL, push order matters)
+
+Owner: product information about Eagle View belongs on the Eagle View site; pearlfox.io is company-level only. Asked "remove" for the Security and FAQ tabs.
+
+- **Menu is now: Home, Products, Services, Company, Team, Contact.** (Older sections above that list Security and FAQ are history.) The `page-slide.js` ORDER is `index, services, company, team, contact`.
+- `security.html`, `it-admin.html`, `faq.html` are now tiny REDIRECT STUBS to `https://eagleview.pearlfox.io/<same name>.html` (`meta refresh` + `location.replace` that keeps the `#hash` + canonical). KEEP them: old emails, the Microsoft app registration and search results can still point at them. They are not in the sitemap, carry `noindex,follow`, and do not load `shared.css`, `page-slide.js` or `refresh-home.js`.
+- The real pages live in `eagleview-site` (see its CLAUDE.md). Their text was copied by script and verified word for word.
+- Every other link to those pages now points at the Eagle View address, opens in a new tab (`target=_blank rel=noopener`, label ends with an arrow in footers and buttons). Footers: "Security" became "Trust Center" (or was dropped where Trust Center already was); "FAQ" became "Eagle View FAQ". `trust.html` is the company-level trust page and is reached from the footer, Company page and Contact page (not from the menu).
+- The three company questions that were on the old FAQ (who is PearlFox, custom work, who to ask) are answered on `trust.html`, `services.html` and `contact.html`; the Eagle View FAQ keeps a "who do I ask" item.
+- **Deploy order: push `eagleview-site` FIRST, then this repo**, or visitors hit a 404 on the new addresses for a few minutes.
+- Tested 2026-12-07 on this repo: 6 menu pages show exactly the 6 tabs; every local link resolves; stubs forward correctly; reload-lands-on-Home 18/18; `board-check.js switch` 8/8; consistency 36/36.

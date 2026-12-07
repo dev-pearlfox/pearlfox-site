@@ -16,7 +16,7 @@
 
   // Left to right, as in the menu. Products is a section of the Home page, so it is placed by its #hash, just right of Home.
   // (Contact used to be a Home section too; since 2026-12-07 it is its own page, contact.html, the last tab.)
-  var ORDER = ['index.html', 'services.html', 'company.html', 'team.html', 'security.html', 'faq.html', 'contact.html'];
+  var ORDER = ['index.html', 'services.html', 'company.html', 'team.html', 'contact.html'];
   var PRODUCTS = 0.5;
 
   // Where an address sits in the menu, or null when it is not a menu page.

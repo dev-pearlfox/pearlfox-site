@@ -2,151 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script src="refresh-home.js?v=20261207c" data-home="index.html"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="page-slide.js"></script>
-<title>Security & Privacy — PearlFox</title>
-<meta name="description" content="How Eagle View handles your data — what it reads, what it never touches, and where things are stored.">
-<link rel="canonical" href="https://pearlfox.io/security.html">
-
-<!-- Open Graph / link-preview tags (same card image as the home page) -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="PearlFox">
-<meta property="og:url" content="https://pearlfox.io/security.html">
-<meta property="og:title" content="Security &amp; Privacy — PearlFox">
-<meta property="og:description" content="How Eagle View handles your data — what it reads, what it never touches, and where things are stored.">
-<meta property="og:image" content="https://pearlfox.io/social-card.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="PearlFox logo — fox curled around a luminous pearl">
-
-<!-- Twitter card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Security &amp; Privacy — PearlFox">
-<meta name="twitter:description" content="How Eagle View handles your data — what it reads, what it never touches, and where things are stored.">
-<meta name="twitter:image" content="https://pearlfox.io/social-card.png">
-<meta name="twitter:image:alt" content="PearlFox logo — fox curled around a luminous pearl">
-
+<title>Moved &mdash; PearlFox</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://eagleview.pearlfox.io/security.html">
+<meta http-equiv="refresh" content="0; url=https://eagleview.pearlfox.io/security.html">
 <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
-<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-<link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="shared.css">
 <style>
-  .sec-block{padding:0 0 56px;}
-  .sec-block h2{font-size:20px;margin:0 0 12px;}
-  .sec-block p{color:var(--pearl-cream);opacity:0.85;line-height:1.65;font-size:15px;margin:0 0 14px;}
-  .sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:8px;}
-  .sec-card{background:linear-gradient(160deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:26px 28px;}
-  .sec-card .tag{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:inline-block;padding:3px 10px;border-radius:999px;}
-  .tag.yes{color:#7BE0A0;background:rgba(123,224,160,0.12);}
-  .tag.no{color:#FF9B9B;background:rgba(255,155,155,0.12);}
-  .sec-card ul{margin:10px 0 0;padding-left:18px;color:var(--pearl-cream);opacity:0.85;font-size:14.5px;line-height:1.7;}
-  @media (max-width:720px){.sec-grid{grid-template-columns:1fr;}}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0a0a;color:#f5ead9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px}
+  p{margin:0 0 10px;line-height:1.6} a{color:#FFB066;font-weight:600}
 </style>
-  <script src="pf-counter.js" defer></script>
-  <script src="page-warmup.js" defer></script>
+<script>location.replace('https://eagleview.pearlfox.io/security.html'+location.hash);</script>
 </head>
 <body>
-
-<nav>
-  <div class="wrap">
-    <a href="index.html" class="nav-logo-static" aria-label="PearlFox home">
-      <span class="nav-logo-static-icon"><img src="apple-touch-icon.png" alt="" width="180" height="180"></span>
-      <span class="nav-logo-static-word"><img src="wordmark.webp" alt="" width="840" height="280"></span>
-    </a>
-    <div class="navlinks">
-      <a href="index.html">Home</a>
-      <a href="index.html#products">Products</a>
-      <a href="services.html">Services</a>
-      <a href="company.html">Company</a>
-      <a href="team.html">Team</a>
-      <a href="security.html">Security</a>
-      <a href="faq.html">FAQ</a>
-      <a href="contact.html">Contact</a>
-    </div>
-  </div>
-</nav>
-
-<main id="main">
-
-<header class="pagehead">
-  <div class="wrap">
-    <img src="hero-logo.webp" alt="PearlFox logo">
-    <h1>Security &amp; Privacy</h1>
-    <p class="lead">What Eagle View actually reads from your mailbox, and what it never touches — stated plainly, not buried in a policy document.</p>
-  </div>
-</header>
-
-<section class="sec-block">
-  <div class="wrap" style="padding-top:48px">
-    <div class="sec-grid">
-      <div class="sec-card">
-        <span class="tag yes">What Eagle View reads</span>
-        <ul>
-          <li>Subject line, sender, and date/time of each message</li>
-          <li>Read / flagged / starred status</li>
-          <li>The text of a single message when you open it to read it inside Eagle View. For the Incidents and Learn4U rows, also the newest mail of each incident or training number from the sender you save in Settings. It is kept in memory while the app is open, and never saved to disk</li>
-          <li>Calendar meeting details needed to show your day and join a call (including extracting a Teams join link when present)</li>
-        </ul>
-      </div>
-      <div class="sec-card">
-        <span class="tag no">What Eagle View never touches</span>
-        <ul>
-          <li>The body of any other email you do not open, apart from the Incidents and Learn4U mails above. Mail bodies are kept in memory only and never stored on disk</li>
-          <li>Attachments</li>
-          <li>Anything beyond what is listed above, by design — not a setting you have to turn off</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec-block">
-  <div class="wrap">
-    <h2>Where your account access lives</h2>
-    <p>Eagle View connects directly to Microsoft Graph or Google's Gmail API using your own sign-in — your mail provider handles authentication, and Eagle View never sees or stores your password. Everything it does read is fetched live and used only to show it back to you in the app; it isn't collected into a separate database of your mail activity.</p>
-  </div>
-</section>
-
-<section class="sec-block">
-  <div class="wrap">
-    <h2>Email confirmation data</h2>
-    <p>The first time you use Eagle View, it asks you to confirm your email address with an eight-digit code that we email you. Our server (Supabase, Tokyo, Japan) then holds your confirmed email address, its domain, whether the domain belongs to an organisation with a company agreement (&ldquo;company&rdquo; or &ldquo;personal&rdquo;), and the date you confirmed it. The code is kept only as a scrambled value, and only while it is valid. Our records hold no device identifier, no IP address and no mail content. Eagle View is free, so there are no payment or license records for using it.</p>
-  </div>
-</section>
-
-<section class="about" style="border-top:1px solid rgba(255,255,255,0.08)">
-  <div class="wrap">
-    <h2>Full Privacy Policy</h2>
-    <p>For the complete legal privacy policy, including your rights under GDPR/DPDP and how to request data deletion, see Eagle View's full policy.</p>
-    <div class="btn-row" style="margin-top:20px">
-      <a class="btn-secondary" href="https://eagleview.pearlfox.io/privacy.html" target="_blank" rel="noopener noreferrer">Read the Privacy Policy ↗</a>
-      <a class="btn-secondary" href="it-admin.html">For IT admins</a>
-      <a class="btn-secondary" href="trust.html">Trust Center</a>
-    </div>
-  </div>
-</section>
-
+<main>
+  <p>This page has moved to the Eagle View site.</p>
+  <p><a href="https://eagleview.pearlfox.io/security.html">Continue to Eagle View security and privacy &rarr;</a></p>
+  <p style="opacity:.6;font-size:14px"><a href="index.html" style="font-weight:400">PearlFox home</a></p>
 </main>
-
-<footer>
-  <div class="wrap">
-    <div class="copy">© 2026 PearlFox. All rights reserved.</div>
-    <div class="footer-links">
-      <a href="index.html">Home</a>
-      <a href="index.html#products">Products</a>
-      <a href="company.html">Company</a>
-      <a href="trust.html">Trust Center</a>
-      <a href="it-admin.html">For IT admins</a>
-      <a href="faq.html">FAQ</a>
-      <a href="contact.html">Contact</a>
-      <a href="https://eagleview.pearlfox.io/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy ↗</a>
-      <a href="https://eagleview.pearlfox.io/terms.html" target="_blank" rel="noopener noreferrer">Terms of Use ↗</a>
-    </div>
-  </div>
-</footer>
-
-<script src="shared.js"></script>
 </body>
 </html>
