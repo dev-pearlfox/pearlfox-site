@@ -324,6 +324,13 @@
       // Owner, 2026-12-04: "super slow", and the SAME speed for both trips
       // (section 1 -> 2 arrival and section 2 -> 3 flight), so one setting.
       var LOGO_LAG_MS = 450;
+      // PHONES (720px and below; owner, 2026-12-07: "the flying logo is not landed consistent"). The soft lag above makes the logo's
+      // path depend on TIMING: it trails the page by a moment, so a second swipe before it had settled made it jump ~90px in one
+      // frame, and a fling left it landing late. On a phone the logo is tied straight to the scroll position instead (1 ms lag =
+      // no lag), so it is always exactly where the scroll says and lands the very frame the page does; home-glide.js gives
+      // phones a longer glide so the flight is still seen. Desktop and tablet keep 450.
+      var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
+      var logoLag = function () { return phoneMq && phoneMq.matches ? 1 : LOGO_LAG_MS; };
       var flyShown = null; // the flight value actually drawn (chases the scroll-driven one)
       var flyT = 0;
       var arriveShown = null; // the arrival value actually drawn (chases arrive.a)
@@ -364,7 +371,7 @@
           flyShown = flyGoal;
         } else {
           var flyDt = Math.min(64, nowT - flyT);
-          flyShown += (flyGoal - flyShown) * (1 - Math.exp(-flyDt / LOGO_LAG_MS));
+          flyShown += (flyGoal - flyShown) * (1 - Math.exp(-flyDt / logoLag()));
           // Close enough: land exactly (0.002 of a ~300px trip is under a pixel).
           if (Math.abs(flyGoal - flyShown) < 0.002) flyShown = flyGoal;
         }
@@ -378,7 +385,7 @@
           arriveShown = arriveGoal;
         } else {
           var dtMs = Math.min(64, nowT - arriveT);
-          arriveShown += (arriveGoal - arriveShown) * (1 - Math.exp(-dtMs / LOGO_LAG_MS));
+          arriveShown += (arriveGoal - arriveShown) * (1 - Math.exp(-dtMs / logoLag()));
           // Close enough: land exactly, so a settled logo has NO leftover
           // transform (the hover zoom needs that).
           if (Math.abs(arriveGoal - arriveShown) < 0.001) arriveShown = arriveGoal;

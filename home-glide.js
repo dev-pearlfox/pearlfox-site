@@ -133,6 +133,7 @@
   // cubic-bezier(0.37, 0.08, 0.01, 0.955), 260 ms + 0.225 ms per px (553 px = 384 ms, 1000 px = 485 ms).
   var EASE = { x1: 0.37, y1: 0.08, x2: 0.01, y2: 0.955 };
   var GLIDE_BASE_MS = 260, GLIDE_MS_PER_PX = 0.225;
+  var PHONE_GLIDE_BASE_MS = 700, PHONE_GLIDE_MS_PER_PX = 0.35;   // phones only: 364px = 827 ms, 730px = 955 ms
   var easeAt = function (x) {
     var lo = 0, hi = 1, t = 0.5, i;
     for (i = 0; i < 24; i++) {
@@ -146,7 +147,10 @@
   var glideTo = function (target) {
     var started = performance.now();
     var from = window.scrollY;
-    var duration = Math.min(MAX_GLIDE_MS, GLIDE_BASE_MS + GLIDE_MS_PER_PX * Math.abs(target - from));
+    // Phones (owner, 2026-12-07): the logo now follows the scroll exactly (shared.js), so the glide itself sets how long the flight
+    // is seen: slower and longer than on desktop. Desktop and tablet: unchanged.
+    var phone = window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+    var duration = Math.min(MAX_GLIDE_MS, phone ? PHONE_GLIDE_BASE_MS + PHONE_GLIDE_MS_PER_PX * Math.abs(target - from) : GLIDE_BASE_MS + GLIDE_MS_PER_PX * Math.abs(target - from));
     gliding = true;
     hardUntil = started + MAX_LOCK_MS;
     calmUntil = started + QUIET_MS;
