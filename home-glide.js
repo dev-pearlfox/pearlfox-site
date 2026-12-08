@@ -100,6 +100,25 @@
   // The resting places, top to bottom: hero, section 2, section 3 (= product 1), products 2 and 3, then the end, when pinned.
   var stops = function () { return [0, topOf(section), topOf(products3)].concat(pinStops(), endStop()); };
 
+  // PHONES: the snap area has NO native touch scrolling (owner, 2026-12-07: "large speed swipe ... try to go at end ... small or huge
+  // swipe will act as one swipe only"). A browser fling is its own scroll, and once it has started the page's preventDefault is
+  // ignored, so a hard swipe carried on past the stop (tested: up to ~100px past it, and on a real phone it can run on). While the
+  // page is above its last resting place (hero ... last stop) CSS (home-phone-products.css) sets touch-action:none on <html>, so the
+  // browser never scrolls by itself there; the only way to move is this file's glide, one stop per swipe, however big or fast.
+  // From the last stop down (about / contact / footer) scrolling is normal again. Desktop and tablet never get the class.
+  var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
+  var zoneTicking = false;
+  var syncSnapZone = function () {
+    zoneTicking = false;
+    if (gliding) return;                                       // the glide calls this again when it arrives
+    var all = stops();
+    document.documentElement.classList.toggle('pf-snap-zone', !!(phoneMq && phoneMq.matches && window.scrollY < all[all.length - 1] - 3));
+  };
+  var queueSnapZone = function () { if (!zoneTicking) { zoneTicking = true; requestAnimationFrame(syncSnapZone); } };
+  window.addEventListener('scroll', queueSnapZone, { passive: true });
+  window.addEventListener('resize', queueSnapZone);
+  window.addEventListener('load', queueSnapZone);
+
   // Where to glide for a scroll in this direction (1 = down, -1 = up), or null
   // when the scroll should stay normal (below the top of section 3 going down,
   // or inside section 3 and below going up).
@@ -164,6 +183,7 @@
         gliding = false;
         arrivedAt = now;
         calmUntil = Math.max(calmUntil, now + COOLDOWN_MS);
+        queueSnapZone();
         return;
       }
       requestAnimationFrame(step);
@@ -255,6 +275,8 @@
       gestureTaken = true;
     }
   }, { passive: false });
+
+  queueSnapZone();
 
   window.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || typing()) return;

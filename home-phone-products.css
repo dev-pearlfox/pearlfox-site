@@ -19,6 +19,8 @@
   #products:not([data-product="1"]) .ap-explore-phone{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s;}
   /* Product 2 (EventX) smoothness on phones (owner, 2026-12-07: "on product 2 the video has some struck"). The soft purple glow behind the board drifts forever (blurred 80px blobs, redrawn every frame); on a phone that is the one always-running cost under the board's own animation. Held still here: slow frames at 6x slowed CPU fell from 64/59/88 to 49/50/59 in three repeats. Desktop and tablet keep the drift. */
   .ex-aurora i{animation:none;}
+  /* Snap area on phones: no native touch scrolling, only home-glide.js moves the page (one stop per swipe, however hard). The class is set by that file while the page is above its last resting place. */
+  html.pf-snap-zone{touch-action:none;}
   .ap-picker{bottom:53px;}
   .ap-visual{--ap-pwp:min(calc(var(--ap-phone-fit) * .85),calc(100vw - 224px));}/* the second min(): on taller phones the panel would grow and squeeze the side boxes below 80px (text clipped). 224px = 32px (page margins) + 2 x (80px box + 26px gap + 6px screen margin) - 2 x 10px. */
   .ap-panel{width:var(--ap-pwp);align-self:flex-start;}
