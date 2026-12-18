@@ -1154,8 +1154,8 @@ function getRow(id) { return rows.find(r => r.id === id); }
 // ============================================================
 // Utilization box (same numbers on both tabs)
 //   Investment collected = Investments tab total per person
-//   Utilized             = that person's share of expenses, ONLY where their
-//                          own checkbox is ticked (unticked = not utilized yet)
+//   Utilized             = that person's share of ALL expense rows (the paid
+//                          checkboxes do not change it; owner rule 2026-12-18)
 //   Balance to utilize   = collected - utilized (negative shown red)
 // ============================================================
 function mountUtilization() {
@@ -1173,8 +1173,8 @@ function updateUtilization() {
     });
     rows.forEach(r => {
         const a = computeAmounts(r);
-        if (r.manojPaid)   utilized.Manoj   += a.manoj;
-        if (r.praveenPaid) utilized.Praveen += a.praveen;
+        utilized.Manoj   += a.manoj;
+        utilized.Praveen += a.praveen;
     });
     document.querySelectorAll(".util-box [data-util]").forEach(td => {
         const p = td.dataset.person;
@@ -1767,7 +1767,6 @@ function bindEvents() {
             if (!row) return;
             row[field] = t.checked;
             t.closest(".person-cell").classList.toggle("checked", t.checked);
-            updateUtilization();   // a tick moves that share into "Utilized"
             saveNow(row.id, field, t.checked);
         } else if (t.matches('input[type="date"]')) {
             handleCellEdit(tr, field, t.value);
