@@ -224,6 +224,8 @@
     }
     .util-box { width: var(--util-w); }
     .util-table { width: 100%; min-width: 0; margin: 0; }
+    /* Fixed layout reads widths from the first row, which is the 3-column title, so set them here: wide label column, two equal number columns */
+    .util-table col.util-col-label { width: 50%; }
     .util-table th, .util-table td { height: 32px; white-space: nowrap; }
     .util-table thead th { position: static; }
     .util-table th.util-title { font-size: 13px; letter-spacing: 1px; }
@@ -778,6 +780,7 @@
 <template id="util-template">
     <aside class="util-box" aria-label="Investment Utilization Report">
         <table class="util-table">
+            <colgroup><col class="util-col-label"><col><col></colgroup>
             <thead>
                 <tr><th class="util-title" colspan="3">Investment Utilization Report</th></tr>
                 <tr><th></th><th>Manoj</th><th>Praveen</th></tr>
